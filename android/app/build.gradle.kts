@@ -19,7 +19,8 @@ android {
         applicationId = "com.example.pro_invoice_pdf"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // 24 (not the Flutter default) — required by the printing plugin, see README.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
