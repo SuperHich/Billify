@@ -40,6 +40,7 @@ lib/
 - `Color.withValues(alpha:)` needs Flutter 3.27+. On older SDKs use `withOpacity`.
 - `CardThemeData` is the current type for `ThemeData.cardTheme`; older SDKs expect `CardTheme`.
 - `PdfGoogleFonts.inter*` downloads a font on first use and falls back to the built-in Helvetica offline. To be fully offline, bundle a `.ttf` under `assets/fonts/` and load it with `pw.Font.ttf(await rootBundle.load(...))` in `PdfService._resolveTheme`.
+- `Purchases.purchasePackage()` returns `CustomerInfo` directly on `purchases_flutter` 6.0+. On older SDKs it returns a wrapper with a `.customerInfo` getter — adjust `PaywallService.purchase` accordingly.
 
 ## Where to go next
 

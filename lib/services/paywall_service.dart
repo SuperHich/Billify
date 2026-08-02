@@ -107,8 +107,8 @@ class PaywallService {
   /// Returns true when the purchase granted the entitlement.
   Future<bool> purchase(Package package) async {
     try {
-      final result = await Purchases.purchasePackage(package);
-      _onCustomerInfo(result.customerInfo);
+      final customerInfo = await Purchases.purchasePackage(package);
+      _onCustomerInfo(customerInfo);
       return _isPro;
     } on PlatformException catch (e) {
       final code = PurchasesErrorHelper.getErrorCode(e);
