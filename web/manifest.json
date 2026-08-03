@@ -1,6 +1,6 @@
 {
-    "name": "pro_invoice_pdf",
-    "short_name": "pro_invoice_pdf",
+    "name": "Billify",
+    "short_name": "Billify",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

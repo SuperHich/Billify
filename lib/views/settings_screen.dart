@@ -147,7 +147,7 @@ class _SubscriptionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isPro ? 'Pro-Invoice Pro' : 'Upgrade to Pro',
+                      isPro ? 'Billify Pro' : 'Upgrade to Pro',
                       style: const TextStyle(
                           fontWeight: FontWeight.w800, fontSize: 15),
                     ),

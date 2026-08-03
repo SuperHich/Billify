@@ -86,7 +86,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                             const Icon(Icons.receipt_long, size: 22),
                             const SizedBox(width: 10),
                             Text(
-                              'Pro-Invoice',
+                              'Billify',
                               style:
                                   Theme.of(context).textTheme.titleMedium,
                             ),

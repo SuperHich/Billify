@@ -67,7 +67,7 @@ class PdfService {
     final doc = pw.Document(
       title: '${invoice.type.label} ${invoice.number}',
       author: company.name,
-      creator: 'Pro-Invoice PDF',
+      creator: 'Billify',
       theme: theme,
     );
 

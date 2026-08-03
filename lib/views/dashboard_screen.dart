@@ -80,7 +80,7 @@ class DashboardScreen extends ConsumerWidget {
             SliverAppBar(
               floating: true,
               titleSpacing: 20,
-              title: const Text('Pro-Invoice'),
+              title: const Text('Billify'),
               actions: [
                 if (!isPro)
                   Padding(

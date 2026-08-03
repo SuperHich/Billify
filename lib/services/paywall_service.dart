@@ -14,7 +14,7 @@ enum ProFeature {
   signature('On-site digital signature'),
   customLogo('Custom company logo & branding'),
   csvExport('CSV / accounting export'),
-  removeWatermark('No "Made with Pro-Invoice" watermark');
+  removeWatermark('No "Made with Billify" watermark');
 
   const ProFeature(this.label);
 

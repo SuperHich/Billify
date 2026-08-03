@@ -167,7 +167,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       ),
                       const SizedBox(width: 12),
                       const Text(
-                        'Pro-Invoice Pro',
+                        'Billify Pro',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,

@@ -1,4 +1,4 @@
-# Pro-Invoice PDF
+# Billify
 
 Offline-first invoicing and quoting app for independent professionals. Riverpod for state, Hive for persistence, `pdf`/`printing` for the document layer, RevenueCat for subscriptions.
 

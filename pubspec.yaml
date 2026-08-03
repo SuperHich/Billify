@@ -1,4 +1,4 @@
-name: pro_invoice_pdf
+name: billify
 description: Invoices, quotes and signed PDFs for independent professionals.
 publish_to: "none"
 version: 1.0.0+1
