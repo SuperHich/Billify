@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/invoice_model.dart';
 import '../providers/invoice_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/paywall_service.dart';
