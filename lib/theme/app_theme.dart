@@ -1,21 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Brand palette — single source of truth for the whole app and the PDF layer.
-class AppColors {
-  const AppColors._();
+import 'app_colors.dart';
+import 'app_text_theme.dart';
 
-  static const Color navy = Color(0xFF0F172A); // Deep Navy
-  static const Color primary = Color(0xFF2563EB); // Primary Blue
-  static const Color slate = Color(0xFF64748B); // Slate
-  static const Color success = Color(0xFF059669); // Success Green
-
-  static const Color danger = Color(0xFFDC2626);
-  static const Color warning = Color(0xFFD97706);
-  static const Color surfaceLight = Color(0xFFF8FAFC);
-  static const Color borderLight = Color(0xFFE2E8F0);
-  static const Color surfaceDark = Color(0xFF1E293B);
-  static const Color borderDark = Color(0xFF334155);
-}
+export 'app_colors.dart';
+export 'app_text_theme.dart';
 
 class AppTheme {
   const AppTheme._();
@@ -155,13 +144,7 @@ class AppTheme {
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      textTheme: const TextTheme(
-        headlineSmall:
-            TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.6),
-        titleMedium:
-            TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.2),
-        labelLarge: TextStyle(fontWeight: FontWeight.w600),
-      ),
+      textTheme: AppTextTheme.build(brightness),
     );
   }
 

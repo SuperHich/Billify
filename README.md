@@ -6,20 +6,33 @@ Offline-first invoicing and quoting app for independent professionals. Riverpod 
 
 ```
 lib/
-  main.dart                       app init, ProviderScope, theme mode
-  theme/app_theme.dart            Material 3 themes + brand palette
-  models/invoice_model.dart       Client, InvoiceItem, Invoice, CompanyProfile
+  main.dart                          app init, ProviderScope, theme mode
+  theme/
+    app_theme.dart                   ThemeData composition (light/dark), re-exports the two below
+    app_colors.dart                  brand palette — single source of truth for app + PDF layer
+    app_text_theme.dart              named type scale (title/label/body) + Material TextTheme
+  models/invoice_model.dart          Client, InvoiceItem, Invoice, CompanyProfile
   services/
-    storage.dart                  Hive boxes + keys
-    pdf_service.dart              full PDF layout, print, share
-    paywall_service.dart          RevenueCat SDK + freemium metering
-  providers/invoice_provider.dart repository, notifiers, derived dashboard state
+    storage.dart                     Hive boxes + keys
+    pdf_service.dart                 full PDF layout, print, share
+    paywall_service.dart             RevenueCat SDK + freemium metering
+  providers/
+    invoice_provider.dart            repository, notifiers, derived dashboard state
+    theme_provider.dart              persisted light/dark/system preference
   views/
-    dashboard_screen.dart         metrics, filters, swipe-to-delete list
-    invoice_editor_screen.dart    editor, line items, signature sheet
-    paywall_screen.dart           plans, features, restore
-  widgets/common.dart             status badge, metric card, shared formatters
+    app_shell.dart                   adaptive navigation: bottom bar (mobile) / rail (tablet, desktop)
+    dashboard_screen.dart            metrics, freemium quota, recent invoices
+    invoices_list_screen.dart        full filterable list — cards (mobile) / data table (wide)
+    client_list_screen.dart          client CRM: search, list, profile detail, edit form
+    invoice_editor_screen.dart       editor, line items, signature sheet, live PDF preview (wide)
+    settings_screen.dart             appearance, company/payment details, subscription
+    paywall_screen.dart              plans, features, restore
+  widgets/
+    common.dart                      status badge, metric card, shared formatters
+    adaptive_layout_helper.dart      breakpoints + AdaptiveLayoutBuilder(mobile/tablet/desktop)
 ```
+
+**Adaptive layout.** `AdaptiveLayoutHelper` defines the breakpoints (mobile `<600`, tablet `600–1024`, desktop `≥1024`, plus a `1280` "wide desktop" threshold for the extended nav rail). `AdaptiveLayoutBuilder` picks a builder per screen size; a `tablet` builder is optional and falls back to `desktop` when omitted, since most screens only need a compact-vs-split distinction. `AppShell` is the one place that owns navigation chrome — every other screen assumes it's already inside it and only worries about its own body.
 
 **Layering.** Views never touch Hive. They read notifiers; notifiers call `InvoiceRepository`; the repository is the only thing that knows about boxes. Swapping Hive for Isar means rewriting one class.
 
@@ -41,6 +54,7 @@ lib/
 - `CardThemeData` is the current type for `ThemeData.cardTheme`; older SDKs expect `CardTheme`.
 - `PdfGoogleFonts.inter*` downloads a font on first use and falls back to the built-in Helvetica offline. To be fully offline, bundle a `.ttf` under `assets/fonts/` and load it with `pw.Font.ttf(await rootBundle.load(...))` in `PdfService._resolveTheme`.
 - `Purchases.purchasePackage()` returns `CustomerInfo` directly on `purchases_flutter` 6.0+. On older SDKs it returns a wrapper with a `.customerInfo` getter — adjust `PaywallService.purchase` accordingly.
+- `PdfPreview` (from `printing`) is keyed on the encoded invoice/client/company so it regenerates on every edit; only the parameters used in `_PdfPreviewPane` (`build`, `canChangeOrientation`, `canChangePageFormat`, `canDebug`, `allowPrinting`, `allowSharing`, `useActions`) are guaranteed stable across `printing` versions — check the changelog before adding more.
 
 ## Where to go next
 

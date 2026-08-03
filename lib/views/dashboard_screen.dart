@@ -9,8 +9,15 @@ import '../widgets/common.dart';
 import 'invoice_editor_screen.dart';
 import 'paywall_screen.dart';
 
+/// Summary view: headline metrics, freemium quota, and a short list of the
+/// most recent documents. The full, filterable list lives in
+/// [InvoicesListScreen] — [onSeeAllInvoices] jumps there when the shell
+/// provides tab navigation; without it (e.g. in isolation/tests) "See all"
+/// simply falls back to no-op since the tile itself is already tappable.
 class DashboardScreen extends ConsumerWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.onSeeAllInvoices});
+
+  final VoidCallback? onSeeAllInvoices;
 
   Future<void> _createDocument(BuildContext context, WidgetRef ref) async {
     final gate = ref.read(paywallServiceProvider).canCreateDocument();
@@ -61,7 +68,8 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final metrics = ref.watch(dashboardMetricsProvider);
-    final invoices = ref.watch(filteredInvoicesProvider);
+    final invoices = ref.watch(invoiceListProvider);
+    final recent = invoices.take(5).toList();
     final isPro = ref.watch(proStatusProvider);
 
     return Scaffold(
@@ -76,7 +84,7 @@ class DashboardScreen extends ConsumerWidget {
               actions: [
                 if (!isPro)
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: 12),
                     child: TextButton.icon(
                       onPressed: () => PaywallScreen.present(context),
                       icon: const Icon(Icons.workspace_premium_outlined,
@@ -84,22 +92,25 @@ class DashboardScreen extends ConsumerWidget {
                       label: const Text('Go Pro'),
                     ),
                   ),
-                IconButton(
-                  tooltip: 'Company settings',
-                  onPressed: () => _showCompanySheet(context, ref),
-                  icon: const Icon(Icons.business_outlined),
-                ),
-                const SizedBox(width: 4),
               ],
             ),
+            SliverToBoxAdapter(child: _MetricsRow(metrics: metrics)),
+            if (!isPro) const SliverToBoxAdapter(child: _QuotaBanner()),
             SliverToBoxAdapter(
-              child: _MetricsRow(metrics: metrics),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
+                child: SectionLabel(
+                  'Recent invoices',
+                  trailing: recent.isEmpty
+                      ? null
+                      : TextButton(
+                          onPressed: onSeeAllInvoices,
+                          child: const Text('See all'),
+                        ),
+                ),
+              ),
             ),
-            SliverToBoxAdapter(child: const _SearchField()),
-            SliverToBoxAdapter(child: const _FilterBar()),
-            if (!isPro)
-              const SliverToBoxAdapter(child: _QuotaBanner()),
-            if (invoices.isEmpty)
+            if (recent.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: EmptyState(
@@ -115,12 +126,12 @@ class DashboardScreen extends ConsumerWidget {
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
                 sliver: SliverList.separated(
-                  itemCount: invoices.length,
+                  itemCount: recent.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) =>
-                      _InvoiceTile(invoice: invoices[index]),
+                      InvoiceTile(invoice: recent[index]),
                 ),
               ),
           ],
@@ -131,14 +142,6 @@ class DashboardScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: const Text('New document'),
       ),
-    );
-  }
-
-  void _showCompanySheet(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const CompanyProfileSheet(),
     );
   }
 }
@@ -211,54 +214,6 @@ class _MetricsRow extends StatelessWidget {
   }
 }
 
-class _SearchField extends ConsumerWidget {
-  const _SearchField();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: TextField(
-        onChanged: (value) =>
-            ref.read(searchQueryProvider.notifier).state = value,
-        textInputAction: TextInputAction.search,
-        decoration: const InputDecoration(
-          hintText: 'Search by number or client',
-          prefixIcon: Icon(Icons.search, size: 20),
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterBar extends ConsumerWidget {
-  const _FilterBar();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(invoiceFilterProvider);
-    return SizedBox(
-      height: 58,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        itemCount: InvoiceFilter.values.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final filter = InvoiceFilter.values[index];
-          return FilterChip(
-            selected: selected == filter,
-            showCheckmark: false,
-            label: Text(filter.label),
-            onSelected: (_) =>
-                ref.read(invoiceFilterProvider.notifier).state = filter,
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _QuotaBanner extends ConsumerWidget {
   const _QuotaBanner();
 
@@ -306,8 +261,10 @@ class _QuotaBanner extends ConsumerWidget {
   }
 }
 
-class _InvoiceTile extends ConsumerWidget {
-  const _InvoiceTile({required this.invoice});
+/// A single invoice row — client, date, amount, status. Shared by the
+/// dashboard's recent list and the full invoices list.
+class InvoiceTile extends ConsumerWidget {
+  const InvoiceTile({super.key, required this.invoice});
 
   final Invoice invoice;
 
@@ -490,101 +447,6 @@ class _InvoiceTile extends ConsumerWidget {
             const SizedBox(height: 8),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Company profile editor (issuer details used on every PDF)
-// ---------------------------------------------------------------------------
-
-class CompanyProfileSheet extends ConsumerStatefulWidget {
-  const CompanyProfileSheet({super.key});
-
-  @override
-  ConsumerState<CompanyProfileSheet> createState() =>
-      _CompanyProfileSheetState();
-}
-
-class _CompanyProfileSheetState extends ConsumerState<CompanyProfileSheet> {
-  late CompanyProfile _profile;
-
-  @override
-  void initState() {
-    super.initState();
-    _profile = ref.read(companyProvider);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final insets = MediaQuery.viewInsetsOf(context).bottom;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: insets),
-      child: DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.85,
-        maxChildSize: 0.95,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-          children: [
-            const SectionLabel('Company details'),
-            const SizedBox(height: 14),
-            _field('Company name', _profile.name,
-                (v) => _profile = _profile.copyWith(name: v)),
-            _field('Address', _profile.address,
-                (v) => _profile = _profile.copyWith(address: v), lines: 2),
-            _field('Email', _profile.email,
-                (v) => _profile = _profile.copyWith(email: v),
-                keyboard: TextInputType.emailAddress),
-            _field('Phone', _profile.phone,
-                (v) => _profile = _profile.copyWith(phone: v),
-                keyboard: TextInputType.phone),
-            _field('SIRET / company number', _profile.siret,
-                (v) => _profile = _profile.copyWith(siret: v)),
-            _field('VAT number', _profile.vatNumber,
-                (v) => _profile = _profile.copyWith(vatNumber: v)),
-            const SizedBox(height: 10),
-            const SectionLabel('Bank details'),
-            const SizedBox(height: 14),
-            _field('Bank name', _profile.bankName,
-                (v) => _profile = _profile.copyWith(bankName: v)),
-            _field('IBAN', _profile.iban,
-                (v) => _profile = _profile.copyWith(iban: v)),
-            _field('BIC', _profile.bic,
-                (v) => _profile = _profile.copyWith(bic: v)),
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: () {
-                ref.read(companyProvider.notifier).update(_profile);
-                Navigator.pop(context);
-              },
-              child: const Text('Save company details'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _field(
-    String label,
-    String initial,
-    ValueChanged<String> onChanged, {
-    int lines = 1,
-    TextInputType? keyboard,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TextFormField(
-        initialValue: initial,
-        maxLines: lines,
-        keyboardType: keyboard,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(labelText: label),
-        onChanged: onChanged,
       ),
     );
   }

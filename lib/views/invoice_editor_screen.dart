@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:printing/printing.dart';
 import 'package:signature/signature.dart';
 
 import '../models/invoice_model.dart';
@@ -9,6 +10,7 @@ import '../providers/invoice_provider.dart';
 import '../services/paywall_service.dart';
 import '../services/pdf_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/adaptive_layout_helper.dart';
 import '../widgets/common.dart';
 import 'paywall_screen.dart';
 
@@ -136,6 +138,8 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
   Widget build(BuildContext context) {
     final invoice = ref.watch(invoiceEditorProvider(widget.invoice));
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final client = ref.watch(clientByIdProvider(invoice.clientId));
+    final company = ref.watch(companyProvider);
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -168,9 +172,52 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
+      body: AdaptiveLayoutBuilder(
+        mobile: (context) => SafeArea(
+          bottom: false,
+          child: _buildForm(invoice, bottomInset),
+        ),
+        desktop: (context) => Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: SafeArea(
+                bottom: false,
+                right: false,
+                child: _buildForm(invoice, bottomInset),
+              ),
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(
+              flex: 4,
+              child: SafeArea(
+                bottom: false,
+                left: false,
+                child: _PdfPreviewPane(
+                  invoice: invoice,
+                  client: client,
+                  company: company,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: _ActionBar(
+        busy: _busy,
+        total: invoice.totalTTC,
+        onSaveDraft: () async {
+          if (await _save()) {
+            if (mounted) Navigator.of(context).pop();
+          }
+        },
+        onShare: _previewAndShare,
+      ),
+    );
+  }
+
+  Widget _buildForm(Invoice invoice, double bottomInset) {
+    return ListView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.fromLTRB(16, 12, 16, 160 + bottomInset),
           children: [
@@ -265,18 +312,6 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
               onChanged: _editor.setPaymentTerms,
             ),
           ],
-        ),
-      ),
-      bottomNavigationBar: _ActionBar(
-        busy: _busy,
-        total: invoice.totalTTC,
-        onSaveDraft: () async {
-          if (await _save()) {
-            if (mounted) Navigator.of(context).pop();
-          }
-        },
-        onShare: _previewAndShare,
-      ),
     );
   }
 }
@@ -774,6 +809,52 @@ class _ActionBar extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Live PDF preview shown alongside the form on tablet/desktop. Rebuilds
+/// whenever the invoice, client or company data changes, via a [ValueKey]
+/// derived from their encoded content — the `printing` package regenerates
+/// the preview whenever it sees a new [PdfPreview] widget instance.
+class _PdfPreviewPane extends ConsumerWidget {
+  const _PdfPreviewPane({
+    required this.invoice,
+    required this.client,
+    required this.company,
+  });
+
+  final Invoice invoice;
+  final Client? client;
+  final CompanyProfile company;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final client = this.client;
+    if (client == null) {
+      return const EmptyState(
+        icon: Icons.picture_as_pdf_outlined,
+        title: 'Live preview',
+        message: 'Pick a client to see the PDF update here as you edit.',
+      );
+    }
+
+    return ColoredBox(
+      color: AppColors.surfaceLight,
+      child: PdfPreview(
+        key: ValueKey('${invoice.encode()}|${client.encode()}|${company.encode()}'),
+        build: (format) => ref.read(pdfServiceProvider).build(
+              invoice: invoice,
+              client: client,
+              company: company,
+            ),
+        canChangeOrientation: false,
+        canChangePageFormat: false,
+        canDebug: false,
+        allowPrinting: false,
+        allowSharing: false,
+        useActions: false,
       ),
     );
   }

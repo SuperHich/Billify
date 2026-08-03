@@ -5,10 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'providers/theme_provider.dart';
 import 'services/paywall_service.dart';
 import 'services/storage.dart';
 import 'theme/app_theme.dart';
-import 'views/dashboard_screen.dart';
+import 'views/app_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,7 +53,7 @@ class ProInvoiceApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
-      home: const DashboardScreen(),
+      home: const AppShell(),
       builder: (context, child) {
         // Cap text scaling so dense financial layouts never break.
         final scale = MediaQuery.textScalerOf(context).clamp(
@@ -67,23 +68,3 @@ class ProInvoiceApp extends ConsumerWidget {
     );
   }
 }
-
-/// Persisted light/dark preference.
-class ThemeModeNotifier extends Notifier<ThemeMode> {
-  @override
-  ThemeMode build() {
-    final raw = LocalStore.settings.get(SettingsKeys.themeMode) as String?;
-    return ThemeMode.values.firstWhere(
-      (m) => m.name == raw,
-      orElse: () => ThemeMode.system,
-    );
-  }
-
-  Future<void> set(ThemeMode mode) async {
-    await LocalStore.settings.put(SettingsKeys.themeMode, mode.name);
-    state = mode;
-  }
-}
-
-final themeModeProvider =
-    NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
