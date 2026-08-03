@@ -53,6 +53,14 @@ Android uses an **adaptive icon** (`mipmap-anydpi-v26/ic_launcher.xml`): a full-
 
 iOS icons are flattened against the gradient and saved without an alpha channel, which the App Store requires.
 
+## Splash screen
+
+Three stages hand off to each other on the same `#0B1120` navy, so there is no colour flash between them:
+
+1. **Native window splash.** Android 12+ uses the SplashScreen API (`values-v31/styles.xml`, plus `values-night-v31` because the night qualifier outranks the version qualifier and would otherwise win). Older Android uses `drawable-v21/launch_background.xml`; iOS uses `LaunchScreen.storyboard`. Declaring `windowSplashScreenAnimatedIcon` matters: without it Android 12+ synthesises a splash from the launcher icon and masks it to a circle showing only the inner 2/3, which is what makes an icon look cropped on launch.
+2. **`BillifySplash`** (`views/splash_screen.dart`) — the document card eases in, three invoice lines write themselves left-to-right in a stagger, a total bar follows, then the checkmark pops in on an elastic curve. Geometry lives in `_Mark` as fractions of the mark's bounding box, mirroring the icon generator so the splash and the launcher icon read as the same mark.
+3. **`_SplashGate`** (`main.dart`) builds `AppShell` underneath from the first frame, so providers initialise and the first layout happens while the splash plays; the splash then fades out onto a warm UI.
+
 ## Notes on API drift
 
 - `DropdownButtonFormField` uses `initialValue`. On Flutter SDKs older than 3.29, rename it to `value`.

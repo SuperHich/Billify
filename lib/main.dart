@@ -10,6 +10,7 @@ import 'services/paywall_service.dart';
 import 'services/storage.dart';
 import 'theme/app_theme.dart';
 import 'views/app_shell.dart';
+import 'views/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,7 +54,7 @@ class ProInvoiceApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
-      home: const AppShell(),
+      home: const _SplashGate(),
       builder: (context, child) {
         // Cap text scaling so dense financial layouts never break.
         final scale = MediaQuery.textScalerOf(context).clamp(
@@ -65,6 +66,36 @@ class ProInvoiceApp extends ConsumerWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
+    );
+  }
+}
+
+/// Plays the animated splash over the app shell, then drops it.
+///
+/// The shell is built underneath from the first frame rather than after the
+/// animation, so provider initialisation and the first layout happen while
+/// the splash is on screen and the reveal lands on a warm, settled UI.
+class _SplashGate extends StatefulWidget {
+  const _SplashGate();
+
+  @override
+  State<_SplashGate> createState() => _SplashGateState();
+}
+
+class _SplashGateState extends State<_SplashGate> {
+  bool _splashDone = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const AppShell(),
+        if (!_splashDone)
+          BillifySplash(
+            onFinished: () => setState(() => _splashDone = true),
+          ),
+      ],
     );
   }
 }

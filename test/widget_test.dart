@@ -7,6 +7,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:billify/main.dart';
 import 'package:billify/services/storage.dart';
+import 'package:billify/views/splash_screen.dart';
 
 void main() {
   late Directory tempDir;
@@ -28,12 +29,20 @@ void main() {
     }
   });
 
-  testWidgets('Dashboard shows the empty state and the new-document sheet',
+  testWidgets('splash plays, then the dashboard empty state is reachable',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const ProviderScope(child: ProInvoiceApp()),
     );
+
+    // The splash covers the shell on the first frame and, being an opaque
+    // ColoredBox, swallows taps until it finishes.
+    await tester.pump();
+    expect(find.byType(BillifySplash), findsOneWidget);
+
+    // Runs the ~2s splash animation to completion and removes the overlay.
     await tester.pumpAndSettle();
+    expect(find.byType(BillifySplash), findsNothing);
 
     expect(find.text('Billify'), findsOneWidget);
     expect(find.text('No documents yet'), findsOneWidget);
