@@ -47,6 +47,12 @@ lib/
 3. **iOS** — add `NSPhotoLibraryUsageDescription` (logo picking) and enable the In-App Purchase capability.
 4. **Android** — `minSdkVersion 24` for `printing`, and add the Billing permission (added automatically by the plugin).
 
+## App icon
+
+Android uses an **adaptive icon** (`mipmap-anydpi-v26/ic_launcher.xml`): a full-bleed gradient `background` layer (`drawable/ic_launcher_background.xml`), a transparent `foreground` layer, and a `monochrome` layer for Android 13+ themed icons. The foreground artwork stays inside the 72/108dp safe zone so no launcher mask clips it — without those layers the launcher falls back to shrinking the legacy PNG onto a white plate, which is what makes an icon look tiny on the home screen. The per-density `ic_launcher.png` files remain for pre-API-26 devices.
+
+iOS icons are flattened against the gradient and saved without an alpha channel, which the App Store requires.
+
 ## Notes on API drift
 
 - `DropdownButtonFormField` uses `initialValue`. On Flutter SDKs older than 3.29, rename it to `value`.
