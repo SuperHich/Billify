@@ -30,37 +30,58 @@ class SettingsScreen extends ConsumerWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
+              // Label above the control rather than beside it: the segmented
+              // button claims its intrinsic width first, which on a normal
+              // phone leaves a side-by-side label so little room that "Theme"
+              // wraps one letter per line. Stacking also survives long
+              // translations and the 1.3x text scaling cap from main.dart.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.brightness_6_outlined,
-                      size: 18, color: AppColors.slate),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text('Theme',
-                        style: TextStyle(fontWeight: FontWeight.w600)),
-                  ),
-                  SegmentedButton<ThemeMode>(
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        icon: Icon(Icons.smartphone, size: 16),
-                        label: Text('Auto'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        icon: Icon(Icons.light_mode_outlined, size: 16),
-                        label: Text('Light'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        icon: Icon(Icons.dark_mode_outlined, size: 16),
-                        label: Text('Dark'),
+                  Row(
+                    children: [
+                      const Icon(Icons.brightness_6_outlined,
+                          size: 18, color: AppColors.slate),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Theme',
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontSize: 15),
+                        ),
                       ),
                     ],
-                    selected: {themeMode},
-                    onSelectionChanged: (values) =>
-                        ref.read(themeModeProvider.notifier).set(values.first),
+                  ),
+                  const SizedBox(height: 14),
+                  // Tight width constraints make SegmentedButton divide the
+                  // full row evenly between its three segments.
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.smartphone, size: 16),
+                          label: Text('Auto'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode_outlined, size: 16),
+                          label: Text('Light'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.dark_mode_outlined, size: 16),
+                          label: Text('Dark'),
+                        ),
+                      ],
+                      selected: {themeMode},
+                      onSelectionChanged: (values) =>
+                          ref.read(themeModeProvider.notifier).set(values.first),
+                    ),
                   ),
                 ],
               ),
