@@ -68,6 +68,7 @@ Three stages hand off to each other on the same `#0B1120` navy, so there is no c
 - `CardThemeData` is the current type for `ThemeData.cardTheme`; older SDKs expect `CardTheme`.
 - `PdfGoogleFonts.inter*` downloads a font on first use and falls back to the built-in Helvetica offline. To be fully offline, bundle a `.ttf` under `assets/fonts/` and load it with `pw.Font.ttf(await rootBundle.load(...))` in `PdfService._resolveTheme`.
 - `Purchases.purchasePackage()` returns `CustomerInfo` directly on `purchases_flutter` 6.0+. On older SDKs it returns a wrapper with a `.customerInfo` getter — adjust `PaywallService.purchase` accordingly.
+- `ChipThemeData.labelStyle` **replaces** the Material 3 default rather than merging with it. A `labelStyle` without an explicit `color` leaves the chip label with no colour at all and it renders in the engine's default — invisible on a light chip. The same applies to `side`; both are state-resolved in `AppTheme` via `WidgetStateColor` / `WidgetStateBorderSide`.
 - `PdfPreview` (from `printing`) is keyed on the encoded invoice/client/company so it regenerates on every edit; only the parameters used in `_PdfPreviewPane` (`build`, `canChangeOrientation`, `canChangePageFormat`, `canDebug`, `allowPrinting`, `allowSharing`, `useActions`) are guaranteed stable across `printing` versions — check the changelog before adding more.
 
 ## Where to go next

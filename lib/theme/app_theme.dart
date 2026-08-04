@@ -118,13 +118,41 @@ class AppTheme {
             const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
+      // ChipThemeData.labelStyle replaces the Material 3 default outright
+      // rather than merging with it, so leaving `color` unset here strips the
+      // chip of its label colour entirely and the text renders in the engine's
+      // default — invisible against a light chip. Every colour below is
+      // therefore state-resolved and explicit.
       chipTheme: ChipThemeData(
-        side: BorderSide(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-        ),
+        backgroundColor: isDark ? AppColors.surfaceDark : Colors.white,
+        selectedColor:
+            AppColors.primary.withValues(alpha: isDark ? 0.26 : 0.12),
+        showCheckmark: false,
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const BorderSide(color: AppColors.primary, width: 1.4);
+          }
+          return BorderSide(
+            color: isDark ? AppColors.borderDark : AppColors.borderLight,
+          );
+        }),
+        labelStyle: TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+          color: WidgetStateColor.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return isDark ? AppColors.primaryLight : AppColors.primaryDark;
+            }
+            return isDark ? const Color(0xFFE2E8F0) : AppColors.textPrimary;
+          }),
+        ),
+        secondaryLabelStyle: TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+          color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+        ),
       ),
       dividerTheme: DividerThemeData(
         space: 1,
