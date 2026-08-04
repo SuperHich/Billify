@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ replaced the window-background splash with the SplashScreen
+         API. Without these attributes the system invents a splash from the
+         launcher icon and masks it to a circle showing only the inner 2/3,
+         which is what makes the icon look cropped. Pointing it at the adaptive
+         foreground (whose artwork already sits inside that safe zone) keeps the
+         mark whole. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+    </style>
+</resources>
