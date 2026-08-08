@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n_ext.dart';
 import '../models/invoice_model.dart';
 import '../providers/invoice_provider.dart';
 import '../services/paywall_service.dart';
@@ -27,28 +28,29 @@ class DashboardScreen extends ConsumerWidget {
     }
 
     if (!context.mounted) return;
+    final l = context.l10n;
     final type = await showModalBottomSheet<DocumentType>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: SectionLabel('New document'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+              child: SectionLabel(l.newDocument),
             ),
             ListTile(
               leading: const Icon(Icons.description_outlined,
                   color: AppColors.primary),
-              title: const Text('Invoice'),
-              subtitle: const Text('Request payment from a client'),
+              title: Text(l.docTypeInvoice),
+              subtitle: Text(l.invoiceSubtitle),
               onTap: () => Navigator.pop(ctx, DocumentType.invoice),
             ),
             ListTile(
               leading: const Icon(Icons.request_quote_outlined,
                   color: AppColors.success),
-              title: const Text('Quote'),
-              subtitle: const Text('Send an estimate for approval'),
+              title: Text(l.docTypeQuote),
+              subtitle: Text(l.quoteSubtitle),
               onTap: () => Navigator.pop(ctx, DocumentType.quote),
             ),
             const SizedBox(height: 8),
@@ -71,6 +73,7 @@ class DashboardScreen extends ConsumerWidget {
     final invoices = ref.watch(invoiceListProvider);
     final recent = invoices.take(5).toList();
     final isPro = ref.watch(proStatusProvider);
+    final l = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -89,7 +92,7 @@ class DashboardScreen extends ConsumerWidget {
                       onPressed: () => PaywallScreen.present(context),
                       icon: const Icon(Icons.workspace_premium_outlined,
                           size: 18),
-                      label: const Text('Go Pro'),
+                      label: Text(l.goPro),
                     ),
                   ),
               ],
@@ -100,12 +103,12 @@ class DashboardScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
                 child: SectionLabel(
-                  'Recent invoices',
+                  l.recentInvoices,
                   trailing: recent.isEmpty
                       ? null
                       : TextButton(
                           onPressed: onSeeAllInvoices,
-                          child: const Text('See all'),
+                          child: Text(l.seeAll),
                         ),
                 ),
               ),
@@ -114,13 +117,12 @@ class DashboardScreen extends ConsumerWidget {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: EmptyState(
-                  title: 'No documents yet',
-                  message:
-                      'Create your first invoice or quote — it takes about a minute.',
+                  title: l.noDocumentsTitle,
+                  message: l.noDocumentsMessage,
                   action: FilledButton.icon(
                     onPressed: () => _createDocument(context, ref),
                     icon: const Icon(Icons.add),
-                    label: const Text('New document'),
+                    label: Text(l.newDocument),
                   ),
                 ),
               )
@@ -140,7 +142,7 @@ class DashboardScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _createDocument(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('New document'),
+        label: Text(l.newDocument),
       ),
     );
   }
@@ -157,31 +159,33 @@ class _MetricsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final cardWidth = width > 720 ? (width - 64) / 3 : 208.0;
+    final l = context.l10n;
 
     final cards = [
       MetricCard(
         width: cardWidth,
-        label: 'Revenue this month',
-        value: money(metrics.revenueThisMonth),
-        caption: '${money(metrics.revenueThisYear)} this year',
+        label: l.metricRevenueThisMonth,
+        value: context.money(metrics.revenueThisMonth),
+        caption:
+            l.metricRevenueThisYear(context.money(metrics.revenueThisYear)),
         icon: Icons.trending_up_rounded,
         color: AppColors.success,
       ),
       MetricCard(
         width: cardWidth,
-        label: 'Unpaid invoices',
-        value: money(metrics.pendingAmount),
+        label: l.metricUnpaidInvoices,
+        value: context.money(metrics.pendingAmount),
         caption: metrics.overdueCount > 0
-            ? '${metrics.pendingCount} pending · ${metrics.overdueCount} overdue'
-            : '${metrics.pendingCount} pending',
+            ? l.metricPendingOverdue(metrics.pendingCount, metrics.overdueCount)
+            : l.metricPending(metrics.pendingCount),
         icon: Icons.hourglass_bottom_rounded,
         color: metrics.overdueCount > 0 ? AppColors.danger : AppColors.warning,
       ),
       MetricCard(
         width: cardWidth,
-        label: 'Active quotes',
-        value: money(metrics.activeQuotesAmount),
-        caption: '${metrics.activeQuotesCount} awaiting approval',
+        label: l.metricActiveQuotes,
+        value: context.money(metrics.activeQuotesAmount),
+        caption: l.metricAwaitingApproval(metrics.activeQuotesCount),
         icon: Icons.description_outlined,
         color: AppColors.primary,
       ),
@@ -245,13 +249,16 @@ class _QuotaBanner extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     exhausted
-                        ? 'Free limit reached. Upgrade for unlimited documents.'
-                        : '$remaining of 3 free documents left this month.',
+                        ? context.l10n.quotaExhausted
+                        : context.l10n.quotaRemaining(
+                            remaining,
+                            PaywallService.freeMonthlyDocuments,
+                          ),
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ),
-                const ProChip(label: 'UPGRADE'),
+                ProChip(label: context.l10n.upgradeBadge),
               ],
             ),
           ),
@@ -272,6 +279,7 @@ class InvoiceTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final client = ref.watch(clientByIdProvider(invoice.clientId));
     final theme = Theme.of(context);
+    final l = context.l10n;
 
     return Dismissible(
       key: ValueKey(invoice.id),
@@ -289,19 +297,18 @@ class InvoiceTile extends ConsumerWidget {
         return await showDialog<bool>(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: Text('Delete ${invoice.number}?'),
-                content: const Text(
-                    'This removes the document from this device. You can undo right after.'),
+                title: Text(l.deleteDocumentTitle(invoice.number)),
+                content: Text(l.deleteDocumentBodyUndo),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Keep'),
+                    child: Text(l.keep),
                   ),
                   FilledButton(
                     style: FilledButton.styleFrom(
                         backgroundColor: AppColors.danger),
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Delete'),
+                    child: Text(l.delete),
                   ),
                 ],
               ),
@@ -315,9 +322,9 @@ class InvoiceTile extends ConsumerWidget {
           ..clearSnackBars()
           ..showSnackBar(
             SnackBar(
-              content: Text('${removed.number} deleted'),
+              content: Text(l.documentDeleted(removed.number)),
               action: SnackBarAction(
-                label: 'Undo',
+                label: l.undo,
                 onPressed: () =>
                     ref.read(invoiceListProvider.notifier).restore(removed),
               ),
@@ -376,7 +383,7 @@ class InvoiceTile extends ConsumerWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${client?.displayName ?? 'No client'} · ${dayFormat.format(invoice.issueDate)}',
+                        '${client?.displayName ?? l.noClient} · ${context.day(invoice.issueDate)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall
@@ -390,7 +397,7 @@ class InvoiceTile extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      money(invoice.totalTTC),
+                      context.money(invoice.totalTTC),
                       style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
                     ),
                     const SizedBox(height: 6),
@@ -406,6 +413,7 @@ class InvoiceTile extends ConsumerWidget {
   }
 
   void _showQuickActions(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -414,14 +422,14 @@ class InvoiceTile extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: SectionLabel('Mark ${invoice.number} as'),
+              child: SectionLabel(l.markAs(invoice.number)),
             ),
             for (final status in InvoiceStatus.values.where(
               (s) => s != InvoiceStatus.overdue,
             ))
               ListTile(
                 leading: StatusBadge(status: status, dense: true),
-                title: Text(status.label),
+                title: Text(status.label(l)),
                 onTap: () {
                   ref
                       .read(invoiceListProvider.notifier)
@@ -432,7 +440,7 @@ class InvoiceTile extends ConsumerWidget {
             if (invoice.type == DocumentType.quote)
               ListTile(
                 leading: const Icon(Icons.swap_horiz, color: AppColors.primary),
-                title: const Text('Convert to invoice'),
+                title: Text(l.convertToInvoice),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final created = await ref

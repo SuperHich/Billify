@@ -1,0 +1,395 @@
+{
+  "@@locale": "fr",
+
+  "appTitle": "Billify",
+
+  "navDashboard": "Tableau de bord",
+  "navInvoices": "Factures",
+  "navClients": "Clients",
+  "navSettings": "Réglages",
+
+  "goPro": "Passer Pro",
+  "proBadge": "PRO",
+  "upgradeBadge": "PASSER PRO",
+
+  "docTypeInvoice": "Facture",
+  "docTypeQuote": "Devis",
+
+  "statusDraft": "Brouillon",
+  "statusSent": "Envoyée",
+  "statusAccepted": "Acceptée",
+  "statusPaid": "Payée",
+  "statusOverdue": "En retard",
+
+  "filterAll": "Tous",
+  "filterDrafts": "Brouillons",
+  "filterSent": "Envoyées",
+  "filterPaid": "Payées",
+  "filterOverdue": "En retard",
+  "filterQuotes": "Devis",
+
+  "vatRateLabel": "{rate} %",
+  "@vatRateLabel": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+
+  "newDocument": "Nouveau document",
+  "invoiceSubtitle": "Demander un paiement à un client",
+  "quoteSubtitle": "Envoyer une estimation pour validation",
+  "recentInvoices": "Documents récents",
+  "seeAll": "Tout voir",
+  "noDocumentsTitle": "Aucun document",
+  "noDocumentsMessage": "Créez votre première facture ou devis — cela prend environ une minute.",
+
+  "metricRevenueThisMonth": "Chiffre d'affaires du mois",
+  "metricRevenueThisYear": "{amount} cette année",
+  "@metricRevenueThisYear": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "metricUnpaidInvoices": "Factures impayées",
+  "metricPending": "{count} en attente",
+  "@metricPending": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "metricPendingOverdue": "{pending} en attente · {overdue} en retard",
+  "@metricPendingOverdue": {
+    "placeholders": {
+      "pending": { "type": "int" },
+      "overdue": { "type": "int" }
+    }
+  },
+  "metricActiveQuotes": "Devis en cours",
+  "metricAwaitingApproval": "{count} en attente de validation",
+  "@metricAwaitingApproval": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "quotaExhausted": "Limite gratuite atteinte. Passez Pro pour des documents illimités.",
+  "quotaRemaining": "{remaining} document(s) gratuit(s) sur {total} restant(s) ce mois-ci.",
+  "@quotaRemaining": {
+    "placeholders": {
+      "remaining": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+
+  "noClient": "Aucun client",
+  "deleteDocumentTitle": "Supprimer {number} ?",
+  "@deleteDocumentTitle": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "deleteDocumentBodyUndo": "Le document sera supprimé de cet appareil. Vous pourrez annuler juste après.",
+  "deleteDocumentBody": "Le document sera supprimé de cet appareil.",
+  "keep": "Conserver",
+  "delete": "Supprimer",
+  "documentDeleted": "{number} supprimé",
+  "@documentDeleted": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "undo": "Annuler",
+  "markAs": "Marquer {number} comme",
+  "@markAs": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "convertToInvoice": "Convertir en facture",
+
+  "allInvoicesTitle": "Tous les documents",
+  "noMatchingTitle": "Aucun document correspondant",
+  "noMatchingMessage": "Essayez un autre terme de recherche ou un autre filtre.",
+  "searchHint": "Rechercher par numéro ou client",
+  "colInvoiceNumber": "N° DOC",
+  "colClient": "CLIENT",
+  "colAmount": "MONTANT",
+  "colDate": "DATE",
+  "colDueDate": "ÉCHÉANCE",
+  "colStatus": "STATUT",
+
+  "settingsTitle": "Réglages",
+  "appearance": "Apparence",
+  "theme": "Thème",
+  "themeAuto": "Auto",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "language": "Langue",
+  "languageSystem": "Système",
+  "languageEnglish": "English",
+  "languageFrench": "Français",
+  "companySection": "Entreprise",
+  "addCompanyDetails": "Ajoutez les informations de votre entreprise pour vos factures et devis",
+  "paymentDetails": "Coordonnées bancaires",
+  "iban": "IBAN",
+  "bic": "BIC",
+  "notSet": "Non renseigné",
+  "billifyPro": "Billify Pro",
+  "upgradeToPro": "Passer à Pro",
+  "proActiveSubtitle": "Documents, signatures et image de marque illimités.",
+  "proUpsellSubtitle": "Factures illimitées, signatures, export CSV.",
+  "companyDetails": "Informations de l'entreprise",
+  "companyName": "Nom de l'entreprise",
+  "address": "Adresse",
+  "email": "E-mail",
+  "phone": "Téléphone",
+  "siret": "SIRET / numéro d'entreprise",
+  "vatNumber": "Numéro de TVA",
+  "bankDetails": "Coordonnées bancaires",
+  "bankName": "Nom de la banque",
+  "saveCompanyDetails": "Enregistrer les informations",
+  "defaultCompanyName": "Votre entreprise",
+
+  "featureUnlimitedDocuments": "Factures et devis illimités",
+  "featureSignature": "Signature électronique sur place",
+  "featureCustomLogo": "Logo et image de marque personnalisés",
+  "featureCsvExport": "Export CSV / comptable",
+  "featureRemoveWatermark": "Sans filigrane « Made with Billify »",
+
+  "quotaBlockedReason": "Vous avez utilisé vos {total} documents gratuits ce mois-ci.",
+  "@quotaBlockedReason": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "featureIsPro": "{feature} est une fonctionnalité Pro.",
+  "@featureIsPro": {
+    "placeholders": {
+      "feature": { "type": "String" }
+    }
+  },
+
+  "paywallHeadlineDefault": "Facturez comme un vrai studio",
+  "paywallHeadlineDocuments": "Vous avez utilisé vos {total} documents gratuits ce mois-ci",
+  "@paywallHeadlineDocuments": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "paywallHeadlineSignature": "Obtenez des validations signées sur place",
+  "paywallHeadlineLogo": "Ajoutez votre logo sur chaque document",
+  "paywallHeadlineCsv": "Exportez votre comptabilité en un geste",
+  "paywallSubtitle": "Factures et devis illimités, votre image de marque, des validations signées et des exports propres pour votre comptable.",
+  "choosePlan": "Choisissez votre formule",
+  "planMonthly": "Mensuel",
+  "planAnnual": "Annuel",
+  "planMonthlyCaption": "par mois, résiliable à tout moment",
+  "planAnnualCaption": "par an · 7 jours d'essai gratuit",
+  "planSaveBadge": "-33 %",
+  "startFreeTrial": "Démarrer l'essai de 7 jours",
+  "continueLabel": "Continuer",
+  "restore": "Restaurer",
+  "close": "Fermer",
+  "terms": "CGU",
+  "privacy": "Confidentialité",
+  "plansUnavailable": "Les formules sont indisponibles pour le moment. Vérifiez votre connexion.",
+  "plansLoadFailed": "Impossible de charger les formules. Vérifiez votre connexion et réessayez.",
+  "welcomeToPro": "Bienvenue dans Pro. Tout est débloqué.",
+  "purchaseFailed": "Échec de l'achat. {error}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "purchasesRestored": "Achats restaurés.",
+  "noSubscriptionFound": "Aucun abonnement actif trouvé pour ce compte.",
+  "restoreFailed": "Échec de la restauration. {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "subscriptionLegal": "Les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période. Gérez ou résiliez à tout moment depuis votre compte.",
+
+  "pickClientBeforeSaving": "Sélectionnez un client avant d'enregistrer.",
+  "pickClientBeforePdf": "Sélectionnez un client avant de générer le PDF.",
+  "pickClientBeforePrint": "Sélectionnez un client avant d'imprimer.",
+  "documentSaved": "{number} enregistré",
+  "@documentSaved": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "pdfFailed": "Impossible de générer le PDF. {error}",
+  "@pdfFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "print": "Imprimer",
+  "changeStatus": "Changer le statut",
+  "markAsStatus": "Marquer comme {status}",
+  "@markAsStatus": {
+    "placeholders": {
+      "status": { "type": "String" }
+    }
+  },
+
+  "clientSection": "Client",
+  "dates": "Dates",
+  "issueDate": "Date d'émission",
+  "validUntil": "Valable jusqu'au",
+  "dueDate": "Échéance",
+  "lineItems": "Lignes",
+  "addItem": "Ajouter une ligne",
+  "signatureSection": "Signature",
+  "notesAndTerms": "Notes et conditions",
+  "notesLabel": "Notes visibles sur le document",
+  "paymentTermsLabel": "Conditions de paiement",
+
+  "quickAddClient": "Ajout rapide d'un client",
+  "clientOrCompanyName": "Nom du client ou de l'entreprise",
+  "cancel": "Annuler",
+  "add": "Ajouter",
+  "billedTo": "Facturé à",
+  "selectClient": "Sélectionner un client",
+
+  "description": "Description",
+  "removeItem": "Supprimer la ligne",
+  "qty": "Qté",
+  "unitPrice": "Prix unitaire",
+  "vat": "TVA",
+  "itemTotals": "{excl} HT · {incl} TTC",
+  "@itemTotals": {
+    "placeholders": {
+      "excl": { "type": "String" },
+      "incl": { "type": "String" }
+    }
+  },
+  "subtotalExclVat": "Sous-total HT",
+  "vatLine": "TVA {rate} %",
+  "@vatLine": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+  "totalInclVat": "Total TTC",
+
+  "clientSignature": "Signature du client",
+  "signaturePrompt": "Recueillez l'accord du client à l'écran. La signature est intégrée en bas du PDF.",
+  "signAgain": "Signer à nouveau",
+  "signNow": "Signer",
+  "signBelow": "Signez ci-dessous",
+  "signSheetHint": "Passez l'appareil à votre client — lu et approuvé.",
+  "clear": "Effacer",
+  "attachSignature": "Joindre la signature",
+
+  "saveDraft": "Enregistrer le brouillon",
+  "buildingPdf": "Génération du PDF…",
+  "previewAndShare": "Aperçu et partage",
+  "livePreview": "Aperçu en direct",
+  "livePreviewMessage": "Sélectionnez un client pour voir le PDF se mettre à jour pendant la saisie.",
+
+  "clientsTitle": "Clients",
+  "searchClients": "Rechercher un client",
+  "noClientsTitle": "Aucun client",
+  "noClientsMessage": "Ajoutez votre premier client pour commencer à facturer.",
+  "newClient": "Nouveau client",
+  "editClient": "Modifier le client",
+  "deleteClientTitle": "Supprimer {name} ?",
+  "@deleteClientTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "deleteClientBody": "Le client sera supprimé de cet appareil. Les documents existants conservent leurs informations.",
+  "clientName": "Nom",
+  "clientCompany": "Entreprise",
+  "clientNotes": "Notes",
+  "save": "Enregistrer",
+  "documentsCount": "{count, plural, =0{Aucun document} =1{1 document} other{{count} documents}}",
+  "@documentsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "pdfInvoiceTitle": "FACTURE",
+  "pdfQuoteTitle": "DEVIS",
+  "pdfContinued": "{title} {number} (suite)",
+  "@pdfContinued": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "number": { "type": "String" }
+    }
+  },
+  "pdfBilledTo": "FACTURÉ À",
+  "pdfIssueDate": "Date d'émission",
+  "pdfDueDate": "Échéance",
+  "pdfValidUntil": "Valable jusqu'au",
+  "pdfStatus": "Statut",
+  "pdfNumber": "Numéro",
+  "pdfDescription": "Description",
+  "pdfQty": "Qté",
+  "pdfUnitPrice": "Prix unitaire",
+  "pdfVat": "TVA",
+  "pdfTotal": "Total",
+  "pdfSubtotal": "Sous-total HT",
+  "pdfDiscount": "Remise",
+  "pdfNetTotal": "Net HT",
+  "pdfVatRecap": "Récapitulatif de TVA",
+  "pdfBase": "Base",
+  "pdfTotalDue": "Total TTC",
+  "pdfNotes": "Notes",
+  "pdfPaymentTerms": "Conditions de paiement",
+  "pdfBankDetails": "Coordonnées bancaires",
+  "pdfSignature": "Signature",
+  "pdfPage": "Page {current} sur {total}",
+  "@pdfPage": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "pdfDefaultPaymentTerms": "Paiement à 30 jours à compter de la date de facture. Tout retard de paiement entraîne des intérêts au taux légal majoré de trois fois, ainsi qu'une indemnité forfaitaire de recouvrement de 40 EUR.",
+  "clientManagement": "Gestion des clients",
+  "noClientsShort": "Ajoutez votre premier client.",
+  "selectClientMessage": "Sélectionnez un client à gauche pour voir sa fiche.",
+  "noEmailOnFile": "Aucun e-mail enregistré",
+  "clientProfile": "Fiche client",
+  "editProfile": "Modifier la fiche",
+  "deleteClient": "Supprimer le client",
+  "addClient": "Ajouter le client",
+  "saveChanges": "Enregistrer les modifications",
+  "enterNameOrCompany": "Saisissez un nom ou une entreprise.",
+
+  "pdfAmountDue": "Montant dû",
+  "pdfTotalExcl": "Total HT",
+  "pdfRate": "Taux",
+  "pdfBaseExcl": "Base HT",
+  "pdfVatAmount": "Montant TVA",
+  "pdfVatSummary": "Récapitulatif TVA",
+  "pdfDiscountRate": "Remise ({rate} %)",
+  "@pdfDiscountRate": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+  "pdfTotalInclUpper": "TOTAL TTC",
+  "pdfQuoteApproval": "Bon pour accord — signez pour accepter ce devis.",
+  "pdfThankYou": "Merci de votre confiance.",
+  "pdfSignedOn": "Signé le {date}",
+  "@pdfSignedOn": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "pdfSignaturePlaceholder": "Signature — lu et approuvé",
+  "pdfPageOf": "Page {current} / {total}",
+  "@pdfPageOf": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  }
+}

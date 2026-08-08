@@ -2,9 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
 import 'package:signature/signature.dart';
 
+import '../l10n/l10n_ext.dart';
 import '../models/invoice_model.dart';
 import '../providers/invoice_provider.dart';
 import '../services/paywall_service.dart';
@@ -35,9 +37,10 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
   // -- Actions --------------------------------------------------------------
 
   Future<bool> _save({bool silent = false}) async {
+    final l = context.l10n;
     final invoice = _current;
     if (invoice.clientId.isEmpty) {
-      _toast('Pick a client before saving.');
+      _toast(l.pickClientBeforeSaving);
       return false;
     }
     final ok = await ref.read(invoiceListProvider.notifier).save(invoice);
@@ -48,17 +51,18 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
       }
       return false;
     }
-    if (!silent) _toast('${invoice.number} saved');
+    if (!silent) _toast(l.documentSaved(invoice.number));
     return true;
   }
 
   Future<void> _previewAndShare() async {
+    final l = context.l10n;
     if (!await _save(silent: true)) return;
 
     final invoice = _current;
     final client = ref.read(clientByIdProvider(invoice.clientId));
     if (client == null) {
-      _toast('Pick a client before generating the PDF.');
+      _toast(l.pickClientBeforePdf);
       return;
     }
 
@@ -68,25 +72,28 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
             invoice: invoice,
             client: client,
             company: ref.read(companyProvider),
+            l10n: l,
           );
     } catch (e) {
-      _toast('PDF could not be generated. $e');
+      _toast(l.pdfFailed('$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _print() async {
+    final l = context.l10n;
     final invoice = _current;
     final client = ref.read(clientByIdProvider(invoice.clientId));
     if (client == null) {
-      _toast('Pick a client before printing.');
+      _toast(l.pickClientBeforePrint);
       return;
     }
     await ref.read(pdfServiceProvider).printDocument(
           invoice: invoice,
           client: client,
           company: ref.read(companyProvider),
+          l10n: l,
         );
   }
 
@@ -140,6 +147,7 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final client = ref.watch(clientByIdProvider(invoice.clientId));
     final company = ref.watch(companyProvider);
+    final l = context.l10n;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -147,12 +155,12 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
         title: Text(invoice.number),
         actions: [
           IconButton(
-            tooltip: 'Print',
+            tooltip: l.print,
             onPressed: _print,
             icon: const Icon(Icons.print_outlined),
           ),
           PopupMenuButton<InvoiceStatus>(
-            tooltip: 'Change status',
+            tooltip: l.changeStatus,
             icon: const Icon(Icons.more_vert),
             onSelected: _editor.setStatus,
             itemBuilder: (context) => [
@@ -164,7 +172,7 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
                     children: [
                       StatusBadge(status: status, dense: true),
                       const SizedBox(width: 10),
-                      Text('Mark as ${status.label.toLowerCase()}'),
+                      Text(l.markAsStatus(status.label(l).toLowerCase())),
                     ],
                   ),
                 ),
@@ -217,6 +225,7 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
   }
 
   Widget _buildForm(Invoice invoice, double bottomInset) {
+    final l = context.l10n;
     return ListView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.fromLTRB(16, 12, 16, 160 + bottomInset),
@@ -226,20 +235,20 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
               onChanged: _editor.setType,
             ),
             const SizedBox(height: 18),
-            const SectionLabel('Client'),
+            SectionLabel(l.clientSection),
             const SizedBox(height: 10),
             _ClientSelector(
               selectedId: invoice.clientId,
               onSelected: _editor.setClient,
             ),
             const SizedBox(height: 18),
-            const SectionLabel('Dates'),
+            SectionLabel(l.dates),
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
                   child: _DateTile(
-                    label: 'Issue date',
+                    label: l.issueDate,
                     date: invoice.issueDate,
                     onTap: () => _pickDate(isIssue: true),
                   ),
@@ -248,8 +257,8 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
                 Expanded(
                   child: _DateTile(
                     label: invoice.type == DocumentType.quote
-                        ? 'Valid until'
-                        : 'Due date',
+                        ? l.validUntil
+                        : l.dueDate,
                     date: invoice.dueDate,
                     onTap: () => _pickDate(isIssue: false),
                   ),
@@ -258,11 +267,11 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
             ),
             const SizedBox(height: 22),
             SectionLabel(
-              'Line items',
+              l.lineItems,
               trailing: TextButton.icon(
                 onPressed: _editor.addItem,
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add item'),
+                label: Text(l.addItem),
               ),
             ),
             const SizedBox(height: 4),
@@ -281,7 +290,7 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
             const SizedBox(height: 10),
             _TotalsCard(invoice: invoice),
             const SizedBox(height: 22),
-            const SectionLabel('Signature'),
+            SectionLabel(l.signatureSection),
             const SizedBox(height: 10),
             _SignatureCard(
               invoice: invoice,
@@ -289,14 +298,14 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
               onClear: () => _editor.setSignature(null),
             ),
             const SizedBox(height: 22),
-            const SectionLabel('Notes & terms'),
+            SectionLabel(l.notesAndTerms),
             const SizedBox(height: 10),
             TextFormField(
               initialValue: invoice.notes,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Notes visible on the document',
+              decoration: InputDecoration(
+                labelText: l.notesLabel,
                 alignLabelWithHint: true,
               ),
               onChanged: _editor.setNotes,
@@ -305,8 +314,8 @@ class _InvoiceEditorScreenState extends ConsumerState<InvoiceEditorScreen> {
             TextFormField(
               initialValue: invoice.paymentTerms,
               maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Payment terms',
+              decoration: InputDecoration(
+                labelText: l.paymentTermsLabel,
                 alignLabelWithHint: true,
               ),
               onChanged: _editor.setPaymentTerms,
@@ -328,17 +337,18 @@ class _DocumentTypeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return SegmentedButton<DocumentType>(
-      segments: const [
+      segments: [
         ButtonSegment(
           value: DocumentType.invoice,
-          label: Text('Invoice'),
-          icon: Icon(Icons.description_outlined, size: 18),
+          label: Text(l.docTypeInvoice),
+          icon: const Icon(Icons.description_outlined, size: 18),
         ),
         ButtonSegment(
           value: DocumentType.quote,
-          label: Text('Quote'),
-          icon: Icon(Icons.request_quote_outlined, size: 18),
+          label: Text(l.docTypeQuote),
+          icon: const Icon(Icons.request_quote_outlined, size: 18),
         ),
       ],
       selected: {type},
@@ -355,22 +365,23 @@ class _ClientSelector extends ConsumerWidget {
   final ValueChanged<String> onSelected;
 
   Future<void> _quickAdd(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
     final controller = TextEditingController();
     final client = await showDialog<Client>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Quick add client'),
+        title: Text(l.quickAddClient),
         content: TextField(
           controller: controller,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Client or company name'),
+          decoration: InputDecoration(labelText: l.clientOrCompanyName),
           onSubmitted: (_) => Navigator.pop(ctx),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -380,7 +391,7 @@ class _ClientSelector extends ConsumerWidget {
                   await ref.read(clientListProvider.notifier).quickAdd(name);
               if (ctx.mounted) Navigator.pop(ctx, created);
             },
-            child: const Text('Add'),
+            child: Text(l.add),
           ),
         ],
       ),
@@ -392,6 +403,7 @@ class _ClientSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final clients = ref.watch(clientListProvider);
     final value = clients.any((c) => c.id == selectedId) ? selectedId : null;
+    final l = context.l10n;
 
     return Row(
       children: [
@@ -399,11 +411,11 @@ class _ClientSelector extends ConsumerWidget {
           child: DropdownButtonFormField<String>(
             initialValue: value,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Billed to',
-              prefixIcon: Icon(Icons.person_outline, size: 20),
+            decoration: InputDecoration(
+              labelText: l.billedTo,
+              prefixIcon: const Icon(Icons.person_outline, size: 20),
             ),
-            hint: const Text('Select a client'),
+            hint: Text(l.selectClient),
             items: [
               for (final client in clients)
                 DropdownMenuItem(
@@ -454,7 +466,7 @@ class _DateTile extends StatelessWidget {
           prefixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
         ),
         child: Text(
-          dayFormat.format(date),
+          context.day(date),
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
@@ -503,6 +515,7 @@ class _ItemCardState extends State<_ItemCard> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
+    final l = context.l10n;
 
     return Card(
       child: Padding(
@@ -518,8 +531,8 @@ class _ItemCardState extends State<_ItemCard> {
                     minLines: 1,
                     maxLines: 3,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'Description',
+                    decoration: InputDecoration(
+                      labelText: l.description,
                       isDense: true,
                     ),
                     onChanged: (value) =>
@@ -528,7 +541,7 @@ class _ItemCardState extends State<_ItemCard> {
                 ),
                 if (widget.onRemove != null)
                   IconButton(
-                    tooltip: 'Remove item',
+                    tooltip: l.removeItem,
                     onPressed: widget.onRemove,
                     icon: const Icon(Icons.close, size: 18),
                     color: AppColors.slate,
@@ -547,8 +560,8 @@ class _ItemCardState extends State<_ItemCard> {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                     ],
-                    decoration: const InputDecoration(
-                        labelText: 'Qty', isDense: true),
+                    decoration:
+                        InputDecoration(labelText: l.qty, isDense: true),
                     onChanged: (value) => widget
                         .onChanged(item.copyWith(quantity: _parse(value))),
                   ),
@@ -563,10 +576,10 @@ class _ItemCardState extends State<_ItemCard> {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                     ],
-                    decoration: const InputDecoration(
-                      labelText: 'Unit price',
+                    decoration: InputDecoration(
+                      labelText: l.unitPrice,
                       isDense: true,
-                      prefixText: '\u20AC ',
+                      prefixText: '$kCurrencySymbol ',
                     ),
                     onChanged: (value) => widget
                         .onChanged(item.copyWith(unitPrice: _parse(value))),
@@ -578,11 +591,12 @@ class _ItemCardState extends State<_ItemCard> {
                   child: DropdownButtonFormField<VatRate>(
                     initialValue: item.vatRate,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                        labelText: 'VAT', isDense: true),
+                    decoration:
+                        InputDecoration(labelText: l.vat, isDense: true),
                     items: [
                       for (final rate in VatRate.values)
-                        DropdownMenuItem(value: rate, child: Text(rate.label)),
+                        DropdownMenuItem(
+                            value: rate, child: Text(rate.label(l))),
                     ],
                     onChanged: (rate) {
                       if (rate != null) {
@@ -597,7 +611,10 @@ class _ItemCardState extends State<_ItemCard> {
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                '${money(item.totalHT)} excl. · ${money(item.totalTTC)} incl.',
+                l.itemTotals(
+                  context.money(item.totalHT),
+                  context.money(item.totalTTC),
+                ),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -619,28 +636,32 @@ class _TotalsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _row(context, 'Subtotal excl. VAT', money(invoice.subtotalHT)),
+            _row(context, l.subtotalExclVat,
+                context.money(invoice.subtotalHT)),
             for (final entry in invoice.vatBreakdown.entries)
               _row(
                 context,
-                'VAT ${entry.key.toStringAsFixed(entry.key == entry.key.roundToDouble() ? 0 : 1)} %',
-                money(entry.value),
+                l.vatLine(NumberFormat.decimalPattern(l.localeName)
+                    .format(entry.key)),
+                context.money(entry.value),
               ),
             const Divider(height: 22),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Total incl. VAT',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                Text(
+                  l.totalInclVat,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 15),
                 ),
                 Text(
-                  money(invoice.totalTTC),
+                  context.money(invoice.totalTTC),
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 20,
@@ -683,6 +704,7 @@ class _SignatureCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isPro = ref.watch(proStatusProvider);
+    final l = context.l10n;
 
     return Card(
       child: Padding(
@@ -695,10 +717,10 @@ class _SignatureCard extends ConsumerWidget {
                 const Icon(Icons.draw_outlined,
                     size: 18, color: AppColors.primary),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Client signature',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    l.clientSignature,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 if (!isPro) const ProChip(),
@@ -720,7 +742,7 @@ class _SignatureCard extends ConsumerWidget {
               )
             else
               Text(
-                'Capture the client’s approval on screen. The signature is embedded at the bottom of the PDF.',
+                l.signaturePrompt,
                 style: Theme.of(context)
                     .textTheme
                     .bodySmall
@@ -736,7 +758,7 @@ class _SignatureCard extends ConsumerWidget {
                       invoice.isSigned ? Icons.refresh : Icons.edit_outlined,
                       size: 18,
                     ),
-                    label: Text(invoice.isSigned ? 'Sign again' : 'Sign now'),
+                    label: Text(invoice.isSigned ? l.signAgain : l.signNow),
                   ),
                 ),
                 if (invoice.isSigned) ...[
@@ -771,6 +793,7 @@ class _ActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -787,7 +810,7 @@ class _ActionBar extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: busy ? null : onSaveDraft,
-                  child: const Text('Save draft'),
+                  child: Text(l.saveDraft),
                 ),
               ),
               const SizedBox(width: 12),
@@ -803,7 +826,7 @@ class _ActionBar extends StatelessWidget {
                               strokeWidth: 2, color: Colors.white),
                         )
                       : const Icon(Icons.ios_share, size: 18),
-                  label: Text(busy ? 'Building PDF…' : 'Preview & share'),
+                  label: Text(busy ? l.buildingPdf : l.previewAndShare),
                 ),
               ),
             ],
@@ -832,22 +855,27 @@ class _PdfPreviewPane extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final client = this.client;
+    final l = context.l10n;
     if (client == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.picture_as_pdf_outlined,
-        title: 'Live preview',
-        message: 'Pick a client to see the PDF update here as you edit.',
+        title: l.livePreview,
+        message: l.livePreviewMessage,
       );
     }
 
     return ColoredBox(
       color: AppColors.surfaceLight,
       child: PdfPreview(
-        key: ValueKey('${invoice.encode()}|${client.encode()}|${company.encode()}'),
+        // The locale is part of the key so switching language regenerates
+        // the preview instead of showing the previous language's PDF.
+        key: ValueKey(
+            '${invoice.encode()}|${client.encode()}|${company.encode()}|${l.localeName}'),
         build: (format) => ref.read(pdfServiceProvider).build(
               invoice: invoice,
               client: client,
               company: company,
+              l10n: l,
             ),
         canChangeOrientation: false,
         canChangePageFormat: false,
@@ -896,19 +924,20 @@ class _SignatureSheetState extends State<SignatureSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SectionLabel('Sign below'),
+            SectionLabel(l.signBelow),
             const SizedBox(height: 4),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Hand the device to your client — read and approved.',
-                style: TextStyle(fontSize: 12, color: AppColors.slate),
+                l.signSheetHint,
+                style: const TextStyle(fontSize: 12, color: AppColors.slate),
               ),
             ),
             const SizedBox(height: 14),
@@ -932,7 +961,7 @@ class _SignatureSheetState extends State<SignatureSheet> {
                   child: OutlinedButton.icon(
                     onPressed: () => setState(_controller.clear),
                     icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Clear'),
+                    label: Text(l.clear),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -941,7 +970,7 @@ class _SignatureSheetState extends State<SignatureSheet> {
                   child: FilledButton.icon(
                     onPressed: _confirm,
                     icon: const Icon(Icons.check, size: 18),
-                    label: const Text('Attach signature'),
+                    label: Text(l.attachSignature),
                   ),
                 ),
               ],

@@ -2,20 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/l10n_ext.dart';
 import '../services/paywall_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
-
-/// Fallback pricing shown when the store is unreachable. Real prices always
-/// come from RevenueCat so they stay localised and in sync with the stores.
-class _PlanFallback {
-  const _PlanFallback(this.title, this.price, this.caption, this.badge);
-
-  final String title;
-  final String price;
-  final String caption;
-  final String? badge;
-}
 
 class PaywallScreen extends ConsumerStatefulWidget {
   const PaywallScreen({super.key, this.trigger});
@@ -43,10 +34,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   bool _loading = true;
   bool _working = false;
 
-  static const _fallbackMonthly =
-      _PlanFallback('Monthly', '€4.99', 'per month, cancel anytime', null);
-  static const _fallbackAnnual = _PlanFallback(
-      'Annual', '€39.99', 'per year · 7-day free trial', 'SAVE 33%');
+  /// Shown only when the store is unreachable; real prices come from
+  /// RevenueCat already localised for the user's store front.
+  static const String _fallbackMonthlyPrice = '€4.99';
+  static const String _fallbackAnnualPrice = '€39.99';
 
   @override
   void initState() {
@@ -65,9 +56,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   }
 
   Future<void> _purchase() async {
+    final l = context.l10n;
     final package = _selected;
     if (package == null) {
-      _toast('Plans are unavailable right now. Check your connection.');
+      _toast(l.plansUnavailable);
       return;
     }
     setState(() => _working = true);
@@ -76,28 +68,29 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       if (!mounted) return;
       if (success) {
         Navigator.of(context).pop();
-        _toast('Welcome to Pro. Everything is unlocked.');
+        _toast(l.welcomeToPro);
       }
     } catch (e) {
-      _toast('Purchase failed. $e');
+      _toast(l.purchaseFailed('$e'));
     } finally {
       if (mounted) setState(() => _working = false);
     }
   }
 
   Future<void> _restore() async {
+    final l = context.l10n;
     setState(() => _working = true);
     try {
       final restored = await ref.read(paywallServiceProvider).restore();
       if (!mounted) return;
       if (restored) {
         Navigator.of(context).pop();
-        _toast('Purchases restored.');
+        _toast(l.purchasesRestored);
       } else {
-        _toast('No active subscription found for this account.');
+        _toast(l.noSubscriptionFound);
       }
     } catch (e) {
-      _toast('Restore failed. $e');
+      _toast(l.restoreFailed('$e'));
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -110,24 +103,25 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  String get _headline {
+  String _headline(L10n l) {
     switch (widget.trigger) {
       case ProFeature.unlimitedDocuments:
-        return 'You have used your 3 free documents this month';
+        return l.paywallHeadlineDocuments(PaywallService.freeMonthlyDocuments);
       case ProFeature.signature:
-        return 'Get signed approvals on the spot';
+        return l.paywallHeadlineSignature;
       case ProFeature.customLogo:
-        return 'Put your own logo on every document';
+        return l.paywallHeadlineLogo;
       case ProFeature.csvExport:
-        return 'Export your books in one tap';
+        return l.paywallHeadlineCsv;
       default:
-        return 'Invoice like a full studio';
+        return l.paywallHeadlineDefault;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final monthly = _offering?.monthly;
     final annual = _offering?.annual;
 
@@ -136,12 +130,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
           icon: const Icon(Icons.close),
-          tooltip: 'Close',
+          tooltip: l.close,
         ),
         actions: [
           TextButton(
             onPressed: _working ? null : _restore,
-            child: const Text('Restore'),
+            child: Text(l.restore),
           ),
           const SizedBox(width: 8),
         ],
@@ -166,9 +160,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             color: Colors.white, size: 22),
                       ),
                       const SizedBox(width: 12),
-                      const Text(
-                        'Billify Pro',
-                        style: TextStyle(
+                      Text(
+                        l.billifyPro,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.2,
@@ -178,12 +172,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    _headline,
+                    _headline(l),
                     style: theme.textTheme.headlineSmall?.copyWith(fontSize: 27),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Unlimited invoices and quotes, your branding, signed approvals, and clean exports for your accountant.',
+                    l.paywallSubtitle,
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(color: AppColors.slate, height: 1.5),
                   ),
@@ -203,7 +197,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      feature.label,
+                                      feature.label(l),
                                       style: const TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600,
@@ -218,14 +212,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  const SectionLabel('Choose your plan'),
+                  SectionLabel(l.choosePlan),
                   const SizedBox(height: 12),
                   _PlanTile(
-                    title: annual?.storeProduct.title ?? _fallbackAnnual.title,
-                    price:
-                        annual?.storeProduct.priceString ?? _fallbackAnnual.price,
-                    caption: _fallbackAnnual.caption,
-                    badge: _fallbackAnnual.badge,
+                    title: annual?.storeProduct.title ?? l.planAnnual,
+                    price: annual?.storeProduct.priceString ??
+                        _fallbackAnnualPrice,
+                    caption: l.planAnnualCaption,
+                    badge: l.planSaveBadge,
                     selected: _selected != null && _selected == annual,
                     enabled: annual != null,
                     onTap: annual == null
@@ -234,10 +228,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   ),
                   const SizedBox(height: 12),
                   _PlanTile(
-                    title: monthly?.storeProduct.title ?? _fallbackMonthly.title,
+                    title: monthly?.storeProduct.title ?? l.planMonthly,
                     price: monthly?.storeProduct.priceString ??
-                        _fallbackMonthly.price,
-                    caption: _fallbackMonthly.caption,
+                        _fallbackMonthlyPrice,
+                    caption: l.planMonthlyCaption,
                     badge: null,
                     selected: _selected != null && _selected == monthly,
                     enabled: monthly != null,
@@ -248,7 +242,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   if (_offering == null) ...[
                     const SizedBox(height: 12),
                     Text(
-                      'Plans could not be loaded. Check your connection and try again.',
+                      l.plansLoadFailed,
                       style: theme.textTheme.bodySmall
                           ?.copyWith(color: AppColors.danger),
                     ),
@@ -265,13 +259,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                           )
                         : Text(
                             _selected == _offering?.annual
-                                ? 'Start 7-day free trial'
-                                : 'Continue',
+                                ? l.startFreeTrial
+                                : l.continueLabel,
                           ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel anytime in your store account.',
+                    l.subscriptionLegal,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppColors.slate,
@@ -285,13 +279,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     children: [
                       TextButton(
                         onPressed: () {},
-                        child: const Text('Terms', style: TextStyle(fontSize: 12)),
+                        child:
+                            Text(l.terms, style: const TextStyle(fontSize: 12)),
                       ),
                       const Text('·', style: TextStyle(color: AppColors.slate)),
                       TextButton(
                         onPressed: () {},
-                        child: const Text('Privacy',
-                            style: TextStyle(fontSize: 12)),
+                        child: Text(l.privacy,
+                            style: const TextStyle(fontSize: 12)),
                       ),
                     ],
                   ),

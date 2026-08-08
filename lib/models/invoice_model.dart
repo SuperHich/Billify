@@ -8,15 +8,15 @@ double roundMoney(double value) => (value * 100).roundToDouble() / 100;
 // Enums
 // ---------------------------------------------------------------------------
 
+/// Display names for these enums live in `l10n/l10n_ext.dart`; only the
+/// language-independent [prefix] (used in document numbers) belongs here.
 enum DocumentType {
-  quote('DEV', 'Quote', 'Devis'),
-  invoice('FACT', 'Invoice', 'Facture');
+  quote('DEV'),
+  invoice('FACT');
 
-  const DocumentType(this.prefix, this.label, this.labelFr);
+  const DocumentType(this.prefix);
 
   final String prefix;
-  final String label;
-  final String labelFr;
 
   static DocumentType fromName(String? name) =>
       DocumentType.values.firstWhere((e) => e.name == name,
@@ -24,15 +24,11 @@ enum DocumentType {
 }
 
 enum InvoiceStatus {
-  draft('Draft'),
-  sent('Sent'),
-  accepted('Accepted'),
-  paid('Paid'),
-  overdue('Overdue');
-
-  const InvoiceStatus(this.label);
-
-  final String label;
+  draft,
+  sent,
+  accepted,
+  paid,
+  overdue;
 
   static InvoiceStatus fromName(String? name) =>
       InvoiceStatus.values.firstWhere((e) => e.name == name,
@@ -41,15 +37,14 @@ enum InvoiceStatus {
 
 /// French VAT rates. `rate` is expressed in percent (20.0 == 20 %).
 enum VatRate {
-  zero(0.0, '0 %'),
-  reduced(5.5, '5,5 %'),
-  intermediate(10.0, '10 %'),
-  standard(20.0, '20 %');
+  zero(0.0),
+  reduced(5.5),
+  intermediate(10.0),
+  standard(20.0);
 
-  const VatRate(this.rate, this.label);
+  const VatRate(this.rate);
 
   final double rate;
-  final String label;
 
   static VatRate fromRate(num? value) => VatRate.values.firstWhere(
         (e) => e.rate == (value?.toDouble() ?? 20.0),
@@ -217,9 +212,9 @@ class Invoice {
     this.status = InvoiceStatus.draft,
     this.signaturePngBytes,
     this.notes = '',
-    this.paymentTerms = 'Payment due within 30 days of the invoice date. '
-        'Late payment triggers interest at three times the legal rate '
-        'plus a EUR 40 recovery fee.',
+    // Empty means "use the current language's default", resolved when the PDF
+    // is rendered. Documents that carry their own wording keep it verbatim.
+    this.paymentTerms = '',
     this.discount = 0,
   });
 
@@ -381,7 +376,9 @@ class Invoice {
 
 class CompanyProfile {
   const CompanyProfile({
-    this.name = 'Your Company',
+    // Empty until the user fills it in; the UI substitutes a localised
+    // placeholder rather than storing English in the data.
+    this.name = '',
     this.address = '',
     this.email = '',
     this.phone = '',
@@ -459,7 +456,7 @@ class CompanyProfile {
   factory CompanyProfile.fromJson(Map<String, dynamic> json) {
     final rawLogo = json['logo'] as String?;
     return CompanyProfile(
-      name: (json['name'] ?? 'Your Company') as String,
+      name: (json['name'] ?? '') as String,
       address: (json['address'] ?? '') as String,
       email: (json['email'] ?? '') as String,
       phone: (json['phone'] ?? '') as String,

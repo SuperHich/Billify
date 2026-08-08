@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/l10n_ext.dart';
 import '../services/paywall_service.dart';
 import '../widgets/adaptive_layout_helper.dart';
 import 'client_list_screen.dart';
@@ -16,12 +18,13 @@ class _NavItem {
   final String label;
 }
 
-const _navItems = [
-  _NavItem(Icons.home_outlined, Icons.home, 'Dashboard'),
-  _NavItem(Icons.receipt_long_outlined, Icons.receipt_long, 'Invoices'),
-  _NavItem(Icons.groups_outlined, Icons.groups, 'Clients'),
-  _NavItem(Icons.settings_outlined, Icons.settings, 'Settings'),
-];
+/// Rebuilt per frame so the labels follow the active language.
+List<_NavItem> _navItemsOf(L10n l) => [
+      _NavItem(Icons.home_outlined, Icons.home, l.navDashboard),
+      _NavItem(Icons.receipt_long_outlined, Icons.receipt_long, l.navInvoices),
+      _NavItem(Icons.groups_outlined, Icons.groups, l.navClients),
+      _NavItem(Icons.settings_outlined, Icons.settings, l.navSettings),
+    ];
 
 /// Adaptive app-wide navigation: bottom [NavigationBar] on mobile, a
 /// [NavigationRail] (collapsed on tablet, extended on desktop) alongside a
@@ -41,6 +44,8 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final navItems = _navItemsOf(l);
     final pages = [
       DashboardScreen(onSeeAllInvoices: _goToInvoices),
       const InvoicesListScreen(),
@@ -55,7 +60,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),
           destinations: [
-            for (final item in _navItems)
+            for (final item in navItems)
               NavigationDestination(
                 icon: Icon(item.icon),
                 selectedIcon: Icon(item.selectedIcon),
@@ -109,11 +114,11 @@ class _AppShellState extends ConsumerState<AppShell> {
                                       icon: const Icon(
                                           Icons.workspace_premium_outlined,
                                           size: 18),
-                                      label: const Text('Go Pro'),
+                                      label: Text(l.goPro),
                                     ),
                                   )
                                 : IconButton.filled(
-                                    tooltip: 'Go Pro',
+                                    tooltip: l.goPro,
                                     onPressed: () => setState(() => _index = 3),
                                     icon: const Icon(
                                         Icons.workspace_premium_outlined),
@@ -123,7 +128,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                       )
                     : null,
                 destinations: [
-                  for (final item in _navItems)
+                  for (final item in navItems)
                     NavigationRailDestination(
                       icon: Icon(item.icon),
                       selectedIcon: Icon(item.selectedIcon),
