@@ -245,18 +245,8 @@ final companyProvider =
 // Filtering + derived dashboard state
 // ---------------------------------------------------------------------------
 
-enum InvoiceFilter {
-  all('All'),
-  draft('Drafts'),
-  sent('Sent'),
-  paid('Paid'),
-  overdue('Overdue'),
-  quotes('Quotes');
-
-  const InvoiceFilter(this.label);
-
-  final String label;
-}
+/// Display names live in `l10n/l10n_ext.dart`.
+enum InvoiceFilter { all, draft, sent, paid, overdue, quotes }
 
 final invoiceFilterProvider =
     StateProvider<InvoiceFilter>((ref) => InvoiceFilter.all);

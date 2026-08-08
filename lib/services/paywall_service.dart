@@ -9,24 +9,22 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'storage.dart';
 
 /// Features that live behind the Pro entitlement.
+/// Display names live in `l10n/l10n_ext.dart`.
 enum ProFeature {
-  unlimitedDocuments('Unlimited invoices & quotes'),
-  signature('On-site digital signature'),
-  customLogo('Custom company logo & branding'),
-  csvExport('CSV / accounting export'),
-  removeWatermark('No "Made with Billify" watermark');
-
-  const ProFeature(this.label);
-
-  final String label;
+  unlimitedDocuments,
+  signature,
+  customLogo,
+  csvExport,
+  removeWatermark,
 }
 
-/// Result of a gate check, so the UI knows exactly why it was blocked.
+/// Result of a gate check. The blocked feature is reported rather than a
+/// message: this class has no [BuildContext], so the copy is resolved by the
+/// caller (the paywall headline) in the active language.
 class GateResult {
-  const GateResult({required this.allowed, this.reason, this.remaining});
+  const GateResult({required this.allowed, this.remaining});
 
   final bool allowed;
-  final String? reason;
   final int? remaining;
 
   static const GateResult pro = GateResult(allowed: true);
@@ -142,11 +140,7 @@ class PaywallService {
     if (_isPro) return GateResult.pro;
     final remaining = remainingFreeDocuments;
     if (remaining <= 0) {
-      return const GateResult(
-        allowed: false,
-        reason: 'You have used all 3 free documents this month.',
-        remaining: 0,
-      );
+      return const GateResult(allowed: false, remaining: 0);
     }
     return GateResult(allowed: true, remaining: remaining);
   }
@@ -161,10 +155,7 @@ class PaywallService {
   GateResult canUse(ProFeature feature) {
     if (_isPro) return GateResult.pro;
     if (feature == ProFeature.unlimitedDocuments) return canCreateDocument();
-    return GateResult(
-      allowed: false,
-      reason: '${feature.label} is a Pro feature.',
-    );
+    return const GateResult(allowed: false);
   }
 
   void dispose() => _entitlementController.close();

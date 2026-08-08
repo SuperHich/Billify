@@ -10,6 +10,10 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Localisation (EN / FR) — Material & Cupertino translations + gen_l10n
+  flutter_localizations:
+    sdk: flutter
+
   # State
   flutter_riverpod: ^2.6.1
 
@@ -27,8 +31,8 @@ dependencies:
   # In-app purchases via RevenueCat
   purchases_flutter: ^8.4.0
 
-  # Formatting
-  intl: ^0.19.0
+  # Formatting — must match the version flutter_localizations pins.
+  intl: ^0.20.2
 
   # Optional: logo picking for the Pro branding feature
   image_picker: ^1.1.2
@@ -40,3 +44,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Generates AppLocalizations from lib/l10n/*.arb (see l10n.yaml).
+  generate: true

@@ -1,0 +1,395 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Billify",
+
+  "navDashboard": "Dashboard",
+  "navInvoices": "Invoices",
+  "navClients": "Clients",
+  "navSettings": "Settings",
+
+  "goPro": "Go Pro",
+  "proBadge": "PRO",
+  "upgradeBadge": "UPGRADE",
+
+  "docTypeInvoice": "Invoice",
+  "docTypeQuote": "Quote",
+
+  "statusDraft": "Draft",
+  "statusSent": "Sent",
+  "statusAccepted": "Accepted",
+  "statusPaid": "Paid",
+  "statusOverdue": "Overdue",
+
+  "filterAll": "All",
+  "filterDrafts": "Drafts",
+  "filterSent": "Sent",
+  "filterPaid": "Paid",
+  "filterOverdue": "Overdue",
+  "filterQuotes": "Quotes",
+
+  "vatRateLabel": "{rate} %",
+  "@vatRateLabel": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+
+  "newDocument": "New document",
+  "invoiceSubtitle": "Request payment from a client",
+  "quoteSubtitle": "Send an estimate for approval",
+  "recentInvoices": "Recent invoices",
+  "seeAll": "See all",
+  "noDocumentsTitle": "No documents yet",
+  "noDocumentsMessage": "Create your first invoice or quote — it takes about a minute.",
+
+  "metricRevenueThisMonth": "Revenue this month",
+  "metricRevenueThisYear": "{amount} this year",
+  "@metricRevenueThisYear": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "metricUnpaidInvoices": "Unpaid invoices",
+  "metricPending": "{count} pending",
+  "@metricPending": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "metricPendingOverdue": "{pending} pending · {overdue} overdue",
+  "@metricPendingOverdue": {
+    "placeholders": {
+      "pending": { "type": "int" },
+      "overdue": { "type": "int" }
+    }
+  },
+  "metricActiveQuotes": "Active quotes",
+  "metricAwaitingApproval": "{count} awaiting approval",
+  "@metricAwaitingApproval": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "quotaExhausted": "Free limit reached. Upgrade for unlimited documents.",
+  "quotaRemaining": "{remaining} of {total} free documents left this month.",
+  "@quotaRemaining": {
+    "placeholders": {
+      "remaining": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+
+  "noClient": "No client",
+  "deleteDocumentTitle": "Delete {number}?",
+  "@deleteDocumentTitle": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "deleteDocumentBodyUndo": "This removes the document from this device. You can undo right after.",
+  "deleteDocumentBody": "This removes the document from this device.",
+  "keep": "Keep",
+  "delete": "Delete",
+  "documentDeleted": "{number} deleted",
+  "@documentDeleted": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "undo": "Undo",
+  "markAs": "Mark {number} as",
+  "@markAs": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "convertToInvoice": "Convert to invoice",
+
+  "allInvoicesTitle": "All Invoices List",
+  "noMatchingTitle": "No matching documents",
+  "noMatchingMessage": "Try a different search term or filter.",
+  "searchHint": "Search by number or client",
+  "colInvoiceNumber": "INV #",
+  "colClient": "CLIENT",
+  "colAmount": "AMOUNT",
+  "colDate": "DATE",
+  "colDueDate": "DUE DATE",
+  "colStatus": "STATUS",
+
+  "settingsTitle": "Settings",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeAuto": "Auto",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "languageSystem": "System",
+  "languageEnglish": "English",
+  "languageFrench": "Français",
+  "companySection": "Company",
+  "addCompanyDetails": "Add your company details for invoices and quotes",
+  "paymentDetails": "Payment details",
+  "iban": "IBAN",
+  "bic": "BIC",
+  "notSet": "Not set",
+  "billifyPro": "Billify Pro",
+  "upgradeToPro": "Upgrade to Pro",
+  "proActiveSubtitle": "Unlimited documents, signatures & branding.",
+  "proUpsellSubtitle": "Unlimited invoices, signatures, CSV export.",
+  "companyDetails": "Company details",
+  "companyName": "Company name",
+  "address": "Address",
+  "email": "Email",
+  "phone": "Phone",
+  "siret": "SIRET / company number",
+  "vatNumber": "VAT number",
+  "bankDetails": "Bank details",
+  "bankName": "Bank name",
+  "saveCompanyDetails": "Save company details",
+  "defaultCompanyName": "Your Company",
+
+  "featureUnlimitedDocuments": "Unlimited invoices & quotes",
+  "featureSignature": "On-site digital signature",
+  "featureCustomLogo": "Custom company logo & branding",
+  "featureCsvExport": "CSV / accounting export",
+  "featureRemoveWatermark": "No \"Made with Billify\" watermark",
+
+  "quotaBlockedReason": "You have used all {total} free documents this month.",
+  "@quotaBlockedReason": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "featureIsPro": "{feature} is a Pro feature.",
+  "@featureIsPro": {
+    "placeholders": {
+      "feature": { "type": "String" }
+    }
+  },
+
+  "paywallHeadlineDefault": "Invoice like a full studio",
+  "paywallHeadlineDocuments": "You have used your {total} free documents this month",
+  "@paywallHeadlineDocuments": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "paywallHeadlineSignature": "Get signed approvals on the spot",
+  "paywallHeadlineLogo": "Put your own logo on every document",
+  "paywallHeadlineCsv": "Export your books in one tap",
+  "paywallSubtitle": "Unlimited invoices and quotes, your branding, signed approvals, and clean exports for your accountant.",
+  "choosePlan": "Choose your plan",
+  "planMonthly": "Monthly",
+  "planAnnual": "Annual",
+  "planMonthlyCaption": "per month, cancel anytime",
+  "planAnnualCaption": "per year · 7-day free trial",
+  "planSaveBadge": "SAVE 33%",
+  "startFreeTrial": "Start 7-day free trial",
+  "continueLabel": "Continue",
+  "restore": "Restore",
+  "close": "Close",
+  "terms": "Terms",
+  "privacy": "Privacy",
+  "plansUnavailable": "Plans are unavailable right now. Check your connection.",
+  "plansLoadFailed": "Plans could not be loaded. Check your connection and try again.",
+  "welcomeToPro": "Welcome to Pro. Everything is unlocked.",
+  "purchaseFailed": "Purchase failed. {error}",
+  "@purchaseFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "purchasesRestored": "Purchases restored.",
+  "noSubscriptionFound": "No active subscription found for this account.",
+  "restoreFailed": "Restore failed. {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "subscriptionLegal": "Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel anytime in your store account.",
+
+  "pickClientBeforeSaving": "Pick a client before saving.",
+  "pickClientBeforePdf": "Pick a client before generating the PDF.",
+  "pickClientBeforePrint": "Pick a client before printing.",
+  "documentSaved": "{number} saved",
+  "@documentSaved": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "pdfFailed": "PDF could not be generated. {error}",
+  "@pdfFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "print": "Print",
+  "changeStatus": "Change status",
+  "markAsStatus": "Mark as {status}",
+  "@markAsStatus": {
+    "placeholders": {
+      "status": { "type": "String" }
+    }
+  },
+
+  "clientSection": "Client",
+  "dates": "Dates",
+  "issueDate": "Issue date",
+  "validUntil": "Valid until",
+  "dueDate": "Due date",
+  "lineItems": "Line items",
+  "addItem": "Add item",
+  "signatureSection": "Signature",
+  "notesAndTerms": "Notes & terms",
+  "notesLabel": "Notes visible on the document",
+  "paymentTermsLabel": "Payment terms",
+
+  "quickAddClient": "Quick add client",
+  "clientOrCompanyName": "Client or company name",
+  "cancel": "Cancel",
+  "add": "Add",
+  "billedTo": "Billed to",
+  "selectClient": "Select a client",
+
+  "description": "Description",
+  "removeItem": "Remove item",
+  "qty": "Qty",
+  "unitPrice": "Unit price",
+  "vat": "VAT",
+  "itemTotals": "{excl} excl. · {incl} incl.",
+  "@itemTotals": {
+    "placeholders": {
+      "excl": { "type": "String" },
+      "incl": { "type": "String" }
+    }
+  },
+  "subtotalExclVat": "Subtotal excl. VAT",
+  "vatLine": "VAT {rate} %",
+  "@vatLine": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+  "totalInclVat": "Total incl. VAT",
+
+  "clientSignature": "Client signature",
+  "signaturePrompt": "Capture the client’s approval on screen. The signature is embedded at the bottom of the PDF.",
+  "signAgain": "Sign again",
+  "signNow": "Sign now",
+  "signBelow": "Sign below",
+  "signSheetHint": "Hand the device to your client — read and approved.",
+  "clear": "Clear",
+  "attachSignature": "Attach signature",
+
+  "saveDraft": "Save draft",
+  "buildingPdf": "Building PDF…",
+  "previewAndShare": "Preview & share",
+  "livePreview": "Live preview",
+  "livePreviewMessage": "Pick a client to see the PDF update here as you edit.",
+
+  "clientsTitle": "Clients",
+  "searchClients": "Search clients",
+  "noClientsTitle": "No clients yet",
+  "noClientsMessage": "Add your first client to start invoicing.",
+  "newClient": "New client",
+  "editClient": "Edit client",
+  "deleteClientTitle": "Delete {name}?",
+  "@deleteClientTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "deleteClientBody": "This removes the client from this device. Existing documents keep their details.",
+  "clientName": "Name",
+  "clientCompany": "Company",
+  "clientNotes": "Notes",
+  "save": "Save",
+  "documentsCount": "{count, plural, =0{No documents} =1{1 document} other{{count} documents}}",
+  "@documentsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "pdfInvoiceTitle": "INVOICE",
+  "pdfQuoteTitle": "QUOTE",
+  "pdfContinued": "{title} {number} (continued)",
+  "@pdfContinued": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "number": { "type": "String" }
+    }
+  },
+  "pdfBilledTo": "BILLED TO",
+  "pdfIssueDate": "Issue date",
+  "pdfDueDate": "Due date",
+  "pdfValidUntil": "Valid until",
+  "pdfStatus": "Status",
+  "pdfNumber": "Number",
+  "pdfDescription": "Description",
+  "pdfQty": "Qty",
+  "pdfUnitPrice": "Unit price",
+  "pdfVat": "VAT",
+  "pdfTotal": "Total",
+  "pdfSubtotal": "Subtotal excl. VAT",
+  "pdfDiscount": "Discount",
+  "pdfNetTotal": "Net excl. VAT",
+  "pdfVatRecap": "VAT breakdown",
+  "pdfBase": "Base",
+  "pdfTotalDue": "Total incl. VAT",
+  "pdfNotes": "Notes",
+  "pdfPaymentTerms": "Payment terms",
+  "pdfBankDetails": "Bank details",
+  "pdfSignature": "Signature",
+  "pdfPage": "Page {current} of {total}",
+  "@pdfPage": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "pdfDefaultPaymentTerms": "Payment due within 30 days of the invoice date. Late payment triggers interest at three times the legal rate plus a EUR 40 recovery fee.",
+  "clientManagement": "Client Management",
+  "noClientsShort": "Add your first client.",
+  "selectClientMessage": "Pick a client on the left to view their profile.",
+  "noEmailOnFile": "No email on file",
+  "clientProfile": "Client profile",
+  "editProfile": "Edit profile",
+  "deleteClient": "Delete client",
+  "addClient": "Add client",
+  "saveChanges": "Save changes",
+  "enterNameOrCompany": "Enter a name or company.",
+
+  "pdfAmountDue": "Amount due",
+  "pdfTotalExcl": "Total excl.",
+  "pdfRate": "Rate",
+  "pdfBaseExcl": "Base excl.",
+  "pdfVatAmount": "VAT amount",
+  "pdfVatSummary": "VAT summary",
+  "pdfDiscountRate": "Discount ({rate} %)",
+  "@pdfDiscountRate": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+  "pdfTotalInclUpper": "TOTAL incl. VAT",
+  "pdfQuoteApproval": "Client approval — sign to accept this quote.",
+  "pdfThankYou": "Thank you for your business.",
+  "pdfSignedOn": "Signed on {date}",
+  "@pdfSignedOn": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "pdfSignaturePlaceholder": "Signature — read and approved",
+  "pdfPageOf": "Page {current} / {total}",
+  "@pdfPageOf": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  }
+}

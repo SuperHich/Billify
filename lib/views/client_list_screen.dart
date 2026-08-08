@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n_ext.dart';
 import '../models/invoice_model.dart';
 import '../providers/invoice_provider.dart';
 import '../theme/app_theme.dart';
@@ -41,19 +42,20 @@ class _ClientListScreenState extends ConsumerState<ClientListScreen> {
                 c.displayName.toLowerCase().contains(query) ||
                 c.email.toLowerCase().contains(query))
             .toList();
+    final l = context.l10n;
 
     return AdaptiveLayoutBuilder(
       mobile: (context) => Scaffold(
-        appBar: AppBar(title: const Text('Client Management')),
+        appBar: AppBar(title: Text(l.clientManagement)),
         body: Column(
           children: [
             _SearchField(onChanged: (v) => setState(() => _query = v)),
             Expanded(
               child: filtered.isEmpty
-                  ? const EmptyState(
+                  ? EmptyState(
                       icon: Icons.groups_outlined,
-                      title: 'No clients yet',
-                      message: 'Add your first client to start invoicing.',
+                      title: l.noClientsTitle,
+                      message: l.noClientsMessage,
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -79,10 +81,10 @@ class _ClientListScreenState extends ConsumerState<ClientListScreen> {
       ),
       desktop: (context) => Scaffold(
         appBar: AppBar(
-          title: const Text('Client Management'),
+          title: Text(l.clientManagement),
           actions: [
             IconButton(
-              tooltip: 'New client',
+              tooltip: l.newClient,
               onPressed: () => _newClient(context),
               icon: const Icon(Icons.person_add_alt_1_outlined),
             ),
@@ -98,10 +100,10 @@ class _ClientListScreenState extends ConsumerState<ClientListScreen> {
                   _SearchField(onChanged: (v) => setState(() => _query = v)),
                   Expanded(
                     child: filtered.isEmpty
-                        ? const EmptyState(
+                        ? EmptyState(
                             icon: Icons.groups_outlined,
-                            title: 'No clients yet',
-                            message: 'Add your first client.',
+                            title: l.noClientsTitle,
+                            message: l.noClientsShort,
                           )
                         : ListView.separated(
                             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -122,10 +124,10 @@ class _ClientListScreenState extends ConsumerState<ClientListScreen> {
             const VerticalDivider(width: 1),
             Expanded(
               child: _selected == null
-                  ? const EmptyState(
+                  ? EmptyState(
                       icon: Icons.person_outline,
-                      title: 'Select a client',
-                      message: 'Pick a client on the left to view their profile.',
+                      title: l.selectClient,
+                      message: l.selectClientMessage,
                     )
                   : ClientDetailScreen(
                       key: ValueKey(_selected!.id),
@@ -151,9 +153,9 @@ class _SearchField extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: TextField(
         onChanged: onChanged,
-        decoration: const InputDecoration(
-          hintText: 'Search clients',
-          prefixIcon: Icon(Icons.search, size: 20),
+        decoration: InputDecoration(
+          hintText: context.l10n.searchClients,
+          prefixIcon: const Icon(Icons.search, size: 20),
         ),
       ),
     );
@@ -224,7 +226,9 @@ class _ClientListTile extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(
-                      client.email.isNotEmpty ? client.email : 'No email on file',
+                      client.email.isNotEmpty
+                          ? client.email
+                          : context.l10n.noEmailOnFile,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 12.5, color: AppColors.slate),
                     ),
@@ -265,21 +269,21 @@ class ClientDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
     final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text('Delete ${client.displayName}?'),
-            content: const Text(
-                'This removes the client from this device. Existing invoices keep their data.'),
+            title: Text(l.deleteClientTitle(client.displayName)),
+            content: Text(l.deleteClientBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Keep'),
+                child: Text(l.keep),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Delete'),
+                child: Text(l.delete),
               ),
             ],
           ),
@@ -294,6 +298,7 @@ class ClientDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final current =
         ref.watch(clientListProvider.select((list) => list.where((c) => c.id == client.id).firstOrNullOrClient(client)));
+    final l = context.l10n;
 
     final body = ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -306,8 +311,9 @@ class ClientDetailScreen extends ConsumerWidget {
               Text(current.displayName,
                   style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 2),
-              const Text('Client profile',
-                  style: TextStyle(color: AppColors.slate, fontSize: 12.5)),
+              Text(l.clientProfile,
+                  style: const TextStyle(
+                      color: AppColors.slate, fontSize: 12.5)),
             ],
           ),
         ),
@@ -318,29 +324,32 @@ class ClientDetailScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _InfoRow(icon: Icons.person_outline, label: 'Name', value: current.name),
+                _InfoRow(
+                    icon: Icons.person_outline,
+                    label: l.clientName,
+                    value: current.name),
                 if (current.company.isNotEmpty)
                   _InfoRow(
                       icon: Icons.apartment_outlined,
-                      label: 'Company',
+                      label: l.clientCompany,
                       value: current.company),
                 _InfoRow(
                     icon: Icons.location_on_outlined,
-                    label: 'Address',
+                    label: l.address,
                     value: current.address.isEmpty ? '—' : current.address),
                 _InfoRow(
                     icon: Icons.phone_outlined,
-                    label: 'Phone',
+                    label: l.phone,
                     value: current.phone.isEmpty ? '—' : current.phone),
                 _InfoRow(
                     icon: Icons.email_outlined,
-                    label: 'Email',
+                    label: l.email,
                     value: current.email.isEmpty ? '—' : current.email,
                     isLast: current.vatNumber.isEmpty),
                 if (current.vatNumber.isNotEmpty)
                   _InfoRow(
                       icon: Icons.badge_outlined,
-                      label: 'VAT number',
+                      label: l.vatNumber,
                       value: current.vatNumber,
                       isLast: true),
               ],
@@ -351,14 +360,14 @@ class ClientDetailScreen extends ConsumerWidget {
         FilledButton.icon(
           onPressed: () => _edit(context),
           icon: const Icon(Icons.edit_outlined, size: 18),
-          label: const Text('Edit profile'),
+          label: Text(l.editProfile),
         ),
         const SizedBox(height: 10),
         OutlinedButton.icon(
           onPressed: () => _delete(context, ref),
           style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
           icon: const Icon(Icons.delete_outline, size: 18),
-          label: const Text('Delete client'),
+          label: Text(l.deleteClient),
         ),
       ],
     );
@@ -433,6 +442,7 @@ class _ClientEditSheetState extends ConsumerState<ClientEditSheet> {
   Widget build(BuildContext context) {
     final insets = MediaQuery.viewInsetsOf(context).bottom;
     final isNew = widget.existing == null;
+    final l = context.l10n;
 
     return Padding(
       padding: EdgeInsets.only(bottom: insets),
@@ -444,23 +454,23 @@ class _ClientEditSheetState extends ConsumerState<ClientEditSheet> {
           controller: controller,
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
-            SectionLabel(isNew ? 'New client' : 'Edit client'),
+            SectionLabel(isNew ? l.newClient : l.editClient),
             const SizedBox(height: 14),
-            _field('Name', _client.name,
+            _field(l.clientName, _client.name,
                 (v) => _client = _client.copyWith(name: v)),
-            _field('Company', _client.company,
+            _field(l.clientCompany, _client.company,
                 (v) => _client = _client.copyWith(company: v)),
-            _field('Email', _client.email,
+            _field(l.email, _client.email,
                 (v) => _client = _client.copyWith(email: v),
                 keyboard: TextInputType.emailAddress),
-            _field('Phone', _client.phone,
+            _field(l.phone, _client.phone,
                 (v) => _client = _client.copyWith(phone: v),
                 keyboard: TextInputType.phone),
-            _field('Address', _client.address,
+            _field(l.address, _client.address,
                 (v) => _client = _client.copyWith(address: v), lines: 2),
-            _field('VAT number', _client.vatNumber,
+            _field(l.vatNumber, _client.vatNumber,
                 (v) => _client = _client.copyWith(vatNumber: v)),
-            _field('Notes', _client.notes,
+            _field(l.clientNotes, _client.notes,
                 (v) => _client = _client.copyWith(notes: v), lines: 3),
             const SizedBox(height: 20),
             FilledButton(
@@ -469,15 +479,15 @@ class _ClientEditSheetState extends ConsumerState<ClientEditSheet> {
                     _client.company.trim().isEmpty) {
                   ScaffoldMessenger.of(context)
                     ..clearSnackBars()
-                    ..showSnackBar(const SnackBar(
-                        content: Text('Enter a name or company.')));
+                    ..showSnackBar(
+                        SnackBar(content: Text(l.enterNameOrCompany)));
                   return;
                 }
                 final saved =
                     await ref.read(clientListProvider.notifier).upsert(_client);
                 if (context.mounted) Navigator.pop(context, saved);
               },
-              child: Text(isNew ? 'Add client' : 'Save changes'),
+              child: Text(isNew ? l.addClient : l.saveChanges),
             ),
           ],
         ),

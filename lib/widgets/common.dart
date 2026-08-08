@@ -1,21 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/l10n_ext.dart';
 import '../models/invoice_model.dart';
 import '../theme/app_theme.dart';
 
-final currencyFormat =
-    NumberFormat.currency(locale: 'fr_FR', symbol: '\u20AC', decimalDigits: 2);
+/// The app bills in euros; only the *formatting* (separators, symbol
+/// placement) follows the language \u2014 "1 234,56 \u20AC" in French, "\u20AC1,234.56" in
+/// English. Formatters are cached because building one resolves locale data.
+const String kCurrencySymbol = '\u20AC';
 
-final compactCurrencyFormat = NumberFormat.compactCurrency(
-  locale: 'fr_FR',
-  symbol: '\u20AC',
-  decimalDigits: 0,
-);
+final Map<String, NumberFormat> _currencyCache = {};
+final Map<String, DateFormat> _dayCache = {};
 
-final dayFormat = DateFormat('dd MMM yyyy');
+NumberFormat currencyFormatFor(String locale) => _currencyCache.putIfAbsent(
+      locale,
+      () => NumberFormat.currency(
+        locale: locale,
+        symbol: kCurrencySymbol,
+        decimalDigits: 2,
+      ),
+    );
 
-String money(double value) => currencyFormat.format(value);
+DateFormat dayFormatFor(String locale) =>
+    _dayCache.putIfAbsent(locale, () => DateFormat.yMMMd(locale));
+
+/// `context.money(total)` / `context.day(date)`.
+extension FormatsX on BuildContext {
+  String money(double value) =>
+      currencyFormatFor(l10n.localeName).format(value);
+
+  String day(DateTime date) => dayFormatFor(l10n.localeName).format(date);
+}
 
 /// Coloured pill used in the invoice list.
 class StatusBadge extends StatelessWidget {
@@ -38,7 +54,7 @@ class StatusBadge extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Text(
-        status.label,
+        status.label(context.l10n),
         style: TextStyle(
           color: color,
           fontSize: dense ? 11 : 12,
@@ -168,12 +184,14 @@ class SectionLabel extends StatelessWidget {
 
 /// Small lock chip shown on Pro-only controls.
 class ProChip extends StatelessWidget {
-  const ProChip({super.key, this.label = 'PRO'});
+  const ProChip({super.key, this.label});
 
-  final String label;
+  /// Defaults to the localised "PRO" badge.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
+    final text = label ?? context.l10n.proBadge;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
@@ -183,7 +201,7 @@ class ProChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        label,
+        text,
         style: const TextStyle(
           color: Colors.white,
           fontSize: 10,

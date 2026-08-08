@@ -6,6 +6,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/l10n_ext.dart';
 import '../models/invoice_model.dart';
 
 /// Brand palette mirrored in PDF colour space.
@@ -22,19 +24,27 @@ class PdfPalette {
 }
 
 class PdfService {
-  PdfService({this.locale = 'fr_FR', this.currencySymbol = '\u20AC'});
+  PdfService({this.currencySymbol = '\u20AC'});
 
-  final String locale;
   final String currencySymbol;
 
   pw.ThemeData? _theme;
 
-  NumberFormat get _money =>
-      NumberFormat.currency(locale: locale, symbol: currencySymbol, decimalDigits: 2);
+  /// Every formatter and label is derived from the [L10n] handed in per call,
+  /// so a document is rendered in the language that was active when it was
+  /// generated \u2014 no shared mutable locale state on the service.
+  NumberFormat _money(L10n l) => NumberFormat.currency(
+        locale: l.localeName,
+        symbol: currencySymbol,
+        decimalDigits: 2,
+      );
 
-  DateFormat get _date => DateFormat('dd/MM/yyyy', locale);
+  DateFormat _dateFormat(L10n l) => DateFormat.yMd(l.localeName);
 
-  String _fmt(double value) => _money.format(value);
+  String _fmt(L10n l, double value) => _money(l).format(value);
+
+  String _num(L10n l, double value) =>
+      NumberFormat.decimalPattern(l.localeName).format(value);
 
   /// Loads a Unicode-capable font once per session. Falls back to the
   /// built-in Helvetica if the font bundle cannot be resolved offline.
@@ -61,12 +71,16 @@ class PdfService {
     required Invoice invoice,
     required Client client,
     required CompanyProfile company,
+    required L10n l10n,
     bool showWatermark = false,
   }) async {
+    final l = l10n;
     final theme = await _resolveTheme();
+    final companyName =
+        company.name.isEmpty ? l.defaultCompanyName : company.name;
     final doc = pw.Document(
-      title: '${invoice.type.label} ${invoice.number}',
-      author: company.name,
+      title: '${invoice.type.label(l)} ${invoice.number}',
+      author: companyName,
       creator: 'Billify',
       theme: theme,
     );
@@ -81,24 +95,24 @@ class PdfService {
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(36, 36, 36, 28),
         header: (context) => context.pageNumber == 1
-            ? _header(invoice, company, logo)
-            : _continuationHeader(invoice),
-        footer: (context) => _footer(context, company),
+            ? _header(l, invoice, company, logo)
+            : _continuationHeader(l, invoice),
+        footer: (context) => _footer(l, context, company),
         build: (context) => [
           pw.SizedBox(height: 18),
-          _partiesBlock(invoice, client, company),
+          _partiesBlock(l, invoice, client, company),
           pw.SizedBox(height: 22),
-          _itemsTable(invoice),
+          _itemsTable(l, invoice),
           pw.SizedBox(height: 16),
-          _totalsBlock(invoice),
+          _totalsBlock(l, invoice),
           pw.SizedBox(height: 18),
-          _paymentBlock(invoice, company),
+          _paymentBlock(l, invoice, company),
           if (invoice.notes.trim().isNotEmpty) ...[
             pw.SizedBox(height: 14),
-            _notesBlock(invoice),
+            _notesBlock(l, invoice),
           ],
           pw.SizedBox(height: 20),
-          _signatureBlock(invoice, company, signature),
+          _signatureBlock(l, invoice, company, signature),
         ],
       ),
     );
@@ -110,6 +124,7 @@ class PdfService {
     required Invoice invoice,
     required Client client,
     required CompanyProfile company,
+    required L10n l10n,
   }) async {
     await Printing.layoutPdf(
       name: '${invoice.type.prefix}-${invoice.number}.pdf',
@@ -117,6 +132,7 @@ class PdfService {
         invoice: invoice,
         client: client,
         company: company,
+        l10n: l10n,
       ),
     );
   }
@@ -125,16 +141,19 @@ class PdfService {
     required Invoice invoice,
     required Client client,
     required CompanyProfile company,
+    required L10n l10n,
   }) async {
     final bytes = await build(
       invoice: invoice,
       client: client,
       company: company,
+      l10n: l10n,
     );
     await Printing.sharePdf(
       bytes: bytes,
       filename: '${invoice.number}.pdf',
-      subject: '${invoice.type.label} ${invoice.number} — ${company.name}',
+      subject:
+          '${invoice.type.label(l10n)} ${invoice.number} — ${company.name}',
     );
   }
 
@@ -143,6 +162,7 @@ class PdfService {
   // -------------------------------------------------------------------------
 
   pw.Widget _header(
+    L10n l,
     Invoice invoice,
     CompanyProfile company,
     pw.MemoryImage? logo,
@@ -171,7 +191,9 @@ class PdfService {
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
                         pw.Text(
-                          company.name,
+                          company.name.isEmpty
+                              ? l.defaultCompanyName
+                              : company.name,
                           style: pw.TextStyle(
                             fontSize: 16,
                             fontWeight: pw.FontWeight.bold,
@@ -180,7 +202,7 @@ class PdfService {
                         ),
                         pw.SizedBox(height: 3),
                         pw.Text(
-                          _companyLines(company),
+                          _companyLines(l, company),
                           style: const pw.TextStyle(
                             fontSize: 8.5,
                             color: PdfPalette.slate,
@@ -194,7 +216,7 @@ class PdfService {
               ),
             ),
             pw.SizedBox(width: 18),
-            _documentBadge(invoice),
+            _documentBadge(l, invoice),
           ],
         ),
         pw.SizedBox(height: 14),
@@ -203,7 +225,7 @@ class PdfService {
     );
   }
 
-  pw.Widget _continuationHeader(Invoice invoice) {
+  pw.Widget _continuationHeader(L10n l, Invoice invoice) {
     return pw.Container(
       padding: const pw.EdgeInsets.only(bottom: 8),
       margin: const pw.EdgeInsets.only(bottom: 10),
@@ -211,7 +233,7 @@ class PdfService {
         border: pw.Border(bottom: pw.BorderSide(color: PdfPalette.border)),
       ),
       child: pw.Text(
-        '${invoice.type.label} ${invoice.number} (continued)',
+        l.pdfContinued(invoice.type.label(l), invoice.number),
         style: pw.TextStyle(
           fontSize: 9,
           color: PdfPalette.slate,
@@ -221,7 +243,7 @@ class PdfService {
     );
   }
 
-  String _companyLines(CompanyProfile company) {
+  String _companyLines(L10n l, CompanyProfile company) {
     final lines = <String>[
       if (company.address.isNotEmpty) company.address.replaceAll('\n', ' · '),
       [
@@ -230,13 +252,13 @@ class PdfService {
       ].join(' · '),
       [
         if (company.siret.isNotEmpty) 'SIRET ${company.siret}',
-        if (company.vatNumber.isNotEmpty) 'VAT ${company.vatNumber}',
+        if (company.vatNumber.isNotEmpty) '${l.pdfVat} ${company.vatNumber}',
       ].join(' · '),
     ];
     return lines.where((l) => l.trim().isNotEmpty).join('\n');
   }
 
-  pw.Widget _documentBadge(Invoice invoice) {
+  pw.Widget _documentBadge(L10n l, Invoice invoice) {
     return pw.Container(
       padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: pw.BoxDecoration(
@@ -247,7 +269,9 @@ class PdfService {
         crossAxisAlignment: pw.CrossAxisAlignment.end,
         children: [
           pw.Text(
-            invoice.type.label.toUpperCase(),
+            invoice.type == DocumentType.quote
+                ? l.pdfQuoteTitle
+                : l.pdfInvoiceTitle,
             style: pw.TextStyle(
               fontSize: 15,
               letterSpacing: 2,
@@ -266,6 +290,7 @@ class PdfService {
   }
 
   pw.Widget _partiesBlock(
+    L10n l,
     Invoice invoice,
     Client client,
     CompanyProfile company,
@@ -285,7 +310,7 @@ class PdfService {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                _label('Billed to'),
+                _label(l.pdfBilledTo),
                 pw.SizedBox(height: 6),
                 pw.Text(
                   client.displayName,
@@ -307,7 +332,8 @@ class PdfService {
                     if (client.address.isNotEmpty) client.address,
                     if (client.email.isNotEmpty) client.email,
                     if (client.phone.isNotEmpty) client.phone,
-                    if (client.vatNumber.isNotEmpty) 'VAT ${client.vatNumber}',
+                    if (client.vatNumber.isNotEmpty)
+                      '${l.pdfVat} ${client.vatNumber}',
                   ].join('\n'),
                   style: const pw.TextStyle(
                     fontSize: 9,
@@ -325,13 +351,17 @@ class PdfService {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              _metaRow('Issue date', _date.format(invoice.issueDate)),
               _metaRow(
-                invoice.type == DocumentType.quote ? 'Valid until' : 'Due date',
-                _date.format(invoice.dueDate),
+                  l.pdfIssueDate, _dateFormat(l).format(invoice.issueDate)),
+              _metaRow(
+                invoice.type == DocumentType.quote
+                    ? l.pdfValidUntil
+                    : l.pdfDueDate,
+                _dateFormat(l).format(invoice.dueDate),
               ),
-              _metaRow('Status', invoice.effectiveStatus.label),
-              _metaRow('Amount due', _fmt(invoice.totalTTC), emphasise: true),
+              _metaRow(l.pdfStatus, invoice.effectiveStatus.label(l)),
+              _metaRow(l.pdfAmountDue, _fmt(l, invoice.totalTTC),
+                  emphasise: true),
             ],
           ),
         ),
@@ -375,8 +405,14 @@ class PdfService {
     );
   }
 
-  pw.Widget _itemsTable(Invoice invoice) {
-    const headers = ['Description', 'Qty', 'Unit price', 'VAT', 'Total excl.'];
+  pw.Widget _itemsTable(L10n l, Invoice invoice) {
+    final headers = [
+      l.pdfDescription,
+      l.pdfQty,
+      l.pdfUnitPrice,
+      l.pdfVat,
+      l.pdfTotalExcl,
+    ];
 
     return pw.Table(
       columnWidths: const {
@@ -416,18 +452,15 @@ class PdfService {
             children: [
               _cell(item.description.isEmpty ? '—' : item.description,
                   align: pw.TextAlign.left, bold: true),
-              _cell(_trimNumber(item.quantity)),
-              _cell(_fmt(item.unitPrice)),
-              _cell(item.vatRate.label),
-              _cell(_fmt(item.totalHT), bold: true),
+              _cell(_num(l, item.quantity)),
+              _cell(_fmt(l, item.unitPrice)),
+              _cell(item.vatRate.label(l)),
+              _cell(_fmt(l, item.totalHT), bold: true),
             ],
           ),
       ],
     );
   }
-
-  String _trimNumber(double value) =>
-      value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toString();
 
   pw.Widget _cell(
     String text, {
@@ -448,22 +481,22 @@ class PdfService {
     );
   }
 
-  pw.Widget _totalsBlock(Invoice invoice) {
+  pw.Widget _totalsBlock(L10n l, Invoice invoice) {
     final rows = <pw.Widget>[
-      _totalRow('Subtotal excl. VAT', _fmt(invoice.subtotalHT)),
+      _totalRow(l.pdfSubtotal, _fmt(l, invoice.subtotalHT)),
       if (invoice.discount > 0)
         _totalRow(
-          'Discount (${_trimNumber(invoice.discount)} %)',
-          '-${_fmt(invoice.discountAmount)}',
+          l.pdfDiscountRate(_num(l, invoice.discount)),
+          '-${_fmt(l, invoice.discountAmount)}',
         ),
       for (final entry in invoice.vatBreakdown.entries)
-        _totalRow('VAT ${_trimNumber(entry.key)} %', _fmt(entry.value)),
+        _totalRow(l.vatLine(_num(l, entry.key)), _fmt(l, entry.value)),
     ];
 
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Expanded(child: _vatRecapTable(invoice)),
+        pw.Expanded(child: _vatRecapTable(l, invoice)),
         pw.SizedBox(width: 16),
         pw.Container(
           width: 232,
@@ -490,7 +523,7 @@ class PdfService {
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
                     pw.Text(
-                      'TOTAL incl. VAT',
+                      l.pdfTotalInclUpper,
                       style: pw.TextStyle(
                         fontSize: 9.5,
                         fontWeight: pw.FontWeight.bold,
@@ -498,7 +531,7 @@ class PdfService {
                       ),
                     ),
                     pw.Text(
-                      _fmt(invoice.totalTTC),
+                      _fmt(l, invoice.totalTTC),
                       style: pw.TextStyle(
                         fontSize: 13,
                         fontWeight: pw.FontWeight.bold,
@@ -537,14 +570,14 @@ class PdfService {
   }
 
   /// Legal VAT recap: base and tax amount per rate.
-  pw.Widget _vatRecapTable(Invoice invoice) {
+  pw.Widget _vatRecapTable(L10n l, Invoice invoice) {
     final bases = invoice.baseBreakdown;
     if (bases.isEmpty) return pw.SizedBox();
 
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        _label('VAT summary'),
+        _label(l.pdfVatSummary),
         pw.SizedBox(height: 6),
         pw.Table(
           border: pw.TableBorder.all(color: PdfPalette.border),
@@ -557,18 +590,18 @@ class PdfService {
             pw.TableRow(
               decoration: const pw.BoxDecoration(color: PdfPalette.surface),
               children: [
-                _cell('Rate', align: pw.TextAlign.left, bold: true),
-                _cell('Base excl.', bold: true),
-                _cell('VAT amount', bold: true),
+                _cell(l.pdfRate, align: pw.TextAlign.left, bold: true),
+                _cell(l.pdfBaseExcl, bold: true),
+                _cell(l.pdfVatAmount, bold: true),
               ],
             ),
             for (final entry in bases.entries)
               pw.TableRow(
                 children: [
-                  _cell('${_trimNumber(entry.key)} %',
+                  _cell(l.vatRateLabel(_num(l, entry.key)),
                       align: pw.TextAlign.left),
-                  _cell(_fmt(entry.value)),
-                  _cell(_fmt(invoice.vatBreakdown[entry.key] ?? 0)),
+                  _cell(_fmt(l, entry.value)),
+                  _cell(_fmt(l, invoice.vatBreakdown[entry.key] ?? 0)),
                 ],
               ),
           ],
@@ -577,7 +610,7 @@ class PdfService {
     );
   }
 
-  pw.Widget _paymentBlock(Invoice invoice, CompanyProfile company) {
+  pw.Widget _paymentBlock(L10n l, Invoice invoice, CompanyProfile company) {
     final hasBank = company.iban.isNotEmpty || company.bic.isNotEmpty;
 
     return pw.Row(
@@ -594,7 +627,7 @@ class PdfService {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  _label('Bank details'),
+                  _label(l.pdfBankDetails),
                   pw.SizedBox(height: 6),
                   if (company.bankName.isNotEmpty)
                     pw.Text(company.bankName,
@@ -617,10 +650,15 @@ class PdfService {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              _label('Payment terms'),
+              _label(l.pdfPaymentTerms),
               pw.SizedBox(height: 6),
               pw.Text(
-                invoice.paymentTerms,
+                // Stored per document, so an existing invoice keeps the exact
+                // wording it was issued with; only an empty field falls back
+                // to the current language's default.
+                invoice.paymentTerms.trim().isEmpty
+                    ? l.pdfDefaultPaymentTerms
+                    : invoice.paymentTerms,
                 style: const pw.TextStyle(
                   fontSize: 8,
                   color: PdfPalette.slate,
@@ -634,7 +672,7 @@ class PdfService {
     );
   }
 
-  pw.Widget _notesBlock(Invoice invoice) {
+  pw.Widget _notesBlock(L10n l, Invoice invoice) {
     return pw.Container(
       width: double.infinity,
       padding: const pw.EdgeInsets.all(12),
@@ -645,7 +683,7 @@ class PdfService {
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          _label('Notes'),
+          _label(l.pdfNotes),
           pw.SizedBox(height: 5),
           pw.Text(
             invoice.notes,
@@ -658,6 +696,7 @@ class PdfService {
   }
 
   pw.Widget _signatureBlock(
+    L10n l,
     Invoice invoice,
     CompanyProfile company,
     pw.MemoryImage? signature,
@@ -669,8 +708,8 @@ class PdfService {
         pw.Expanded(
           child: pw.Text(
             invoice.type == DocumentType.quote
-                ? 'Client approval — sign to accept this quote.'
-                : 'Thank you for your business.',
+                ? l.pdfQuoteApproval
+                : l.pdfThankYou,
             style: const pw.TextStyle(fontSize: 8.5, color: PdfPalette.slate),
           ),
         ),
@@ -692,8 +731,8 @@ class PdfService {
               pw.SizedBox(height: 4),
               pw.Text(
                 signature != null
-                    ? 'Signed on ${_date.format(DateTime.now())}'
-                    : 'Signature — read and approved',
+                    ? l.pdfSignedOn(_dateFormat(l).format(DateTime.now()))
+                    : l.pdfSignaturePlaceholder,
                 style: pw.TextStyle(
                   fontSize: 8,
                   color: signature != null
@@ -709,7 +748,7 @@ class PdfService {
     );
   }
 
-  pw.Widget _footer(pw.Context context, CompanyProfile company) {
+  pw.Widget _footer(L10n l, pw.Context context, CompanyProfile company) {
     return pw.Container(
       margin: const pw.EdgeInsets.only(top: 14),
       padding: const pw.EdgeInsets.only(top: 8),
@@ -732,7 +771,7 @@ class PdfService {
             ),
           ),
           pw.Text(
-            'Page ${context.pageNumber} / ${context.pagesCount}',
+            l.pdfPageOf(context.pageNumber, context.pagesCount),
             style: const pw.TextStyle(fontSize: 7.5, color: PdfPalette.slate),
           ),
         ],

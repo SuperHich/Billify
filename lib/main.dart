@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'l10n/app_localizations.dart';
+import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/paywall_service.dart';
 import 'services/storage.dart';
@@ -23,7 +26,11 @@ Future<void> main() async {
   // Offline-first storage must be ready before the first frame so every
   // Notifier can build synchronously from disk.
   await LocalStore.init();
-  await initializeDateFormatting('fr_FR');
+  // Load symbols for every shipped locale, not just French — the user can
+  // switch language at runtime and DateFormat would otherwise throw.
+  for (final locale in kSupportedLocales) {
+    await initializeDateFormatting(locale.languageCode);
+  }
 
   final container = ProviderContainer();
   // Billing is initialised eagerly but never blocks the UI: if the store is
@@ -47,6 +54,8 @@ class ProInvoiceApp extends ConsumerWidget {
     ref.watch(isProProvider);
 
     final themeMode = ref.watch(themeModeProvider);
+    // null => follow the device language.
+    final locale = ref.watch(localeProvider);
 
     return MaterialApp(
       title: 'Billify',
@@ -54,6 +63,14 @@ class ProInvoiceApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
+      locale: locale,
+      supportedLocales: kSupportedLocales,
+      localizationsDelegates: const [
+        L10n.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: const _SplashGate(),
       builder: (context, child) {
         // Cap text scaling so dense financial layouts never break.

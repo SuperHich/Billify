@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n_ext.dart';
 import '../models/invoice_model.dart';
 import '../providers/invoice_provider.dart';
+import '../providers/locale_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/paywall_service.dart';
 import '../theme/app_theme.dart';
@@ -17,15 +19,16 @@ class SettingsScreen extends ConsumerWidget {
     final isPro = ref.watch(proStatusProvider);
     final company = ref.watch(companyProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final l = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l.settingsTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
           _SubscriptionCard(isPro: isPro),
           const SizedBox(height: 24),
-          const SectionLabel('Appearance'),
+          SectionLabel(l.appearance),
           const SizedBox(height: 10),
           Card(
             child: Padding(
@@ -45,7 +48,7 @@ class SettingsScreen extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Theme',
+                          l.theme,
                           style: Theme.of(context)
                               .textTheme
                               .titleMedium
@@ -61,21 +64,21 @@ class SettingsScreen extends ConsumerWidget {
                     width: double.infinity,
                     child: SegmentedButton<ThemeMode>(
                       showSelectedIcon: false,
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: ThemeMode.system,
-                          icon: Icon(Icons.smartphone, size: 16),
-                          label: Text('Auto'),
+                          icon: const Icon(Icons.smartphone, size: 16),
+                          label: Text(l.themeAuto),
                         ),
                         ButtonSegment(
                           value: ThemeMode.light,
-                          icon: Icon(Icons.light_mode_outlined, size: 16),
-                          label: Text('Light'),
+                          icon: const Icon(Icons.light_mode_outlined, size: 16),
+                          label: Text(l.themeLight),
                         ),
                         ButtonSegment(
                           value: ThemeMode.dark,
-                          icon: Icon(Icons.dark_mode_outlined, size: 16),
-                          label: Text('Dark'),
+                          icon: const Icon(Icons.dark_mode_outlined, size: 16),
+                          label: Text(l.themeDark),
                         ),
                       ],
                       selected: {themeMode},
@@ -87,18 +90,21 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          const _LanguageCard(),
           const SizedBox(height: 24),
-          const SectionLabel('Company'),
+          SectionLabel(l.companySection),
           const SizedBox(height: 10),
           Card(
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: const Icon(Icons.business_outlined),
-              title: Text(company.name),
+              title: Text(
+                  company.name.isEmpty ? l.defaultCompanyName : company.name),
               subtitle: Text(
                 company.email.isNotEmpty
                     ? company.email
-                    : 'Add your company details for invoices and quotes',
+                    : l.addCompanyDetails,
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => showModalBottomSheet<void>(
@@ -109,7 +115,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const SectionLabel('Payment details'),
+          SectionLabel(l.paymentDetails),
           const SizedBox(height: 10),
           Card(
             clipBehavior: Clip.antiAlias,
@@ -117,20 +123,82 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.account_balance_outlined),
-                  title: const Text('IBAN'),
+                  title: Text(l.iban),
                   subtitle:
-                      Text(company.iban.isEmpty ? 'Not set' : company.iban),
+                      Text(company.iban.isEmpty ? l.notSet : company.iban),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.tag_outlined),
-                  title: const Text('BIC'),
-                  subtitle: Text(company.bic.isEmpty ? 'Not set' : company.bic),
+                  title: Text(l.bic),
+                  subtitle: Text(company.bic.isEmpty ? l.notSet : company.bic),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Language picker. "System" clears the stored preference so the app follows
+/// the device language again; the two explicit options are always shown in
+/// their own language, which is the convention users expect from a language
+/// list (a French speaker on an English UI still recognises "Français").
+class _LanguageCard extends ConsumerWidget {
+  const _LanguageCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final selected = ref.watch(localeProvider);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.translate_outlined,
+                    size: 18, color: AppColors.slate),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l.language,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontSize: 15),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              // Locale? is not a valid SegmentedButton value type when null is
+              // a real choice, so the language code is used as the key.
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: '', label: Text(l.languageSystem)),
+                  ButtonSegment(value: 'en', label: Text(l.languageEnglish)),
+                  ButtonSegment(value: 'fr', label: Text(l.languageFrench)),
+                ],
+                selected: {selected?.languageCode ?? ''},
+                onSelectionChanged: (values) {
+                  final code = values.first;
+                  ref
+                      .read(localeProvider.notifier)
+                      .set(code.isEmpty ? null : Locale(code));
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -143,6 +211,7 @@ class _SubscriptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -168,15 +237,13 @@ class _SubscriptionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isPro ? 'Billify Pro' : 'Upgrade to Pro',
+                      isPro ? l.billifyPro : l.upgradeToPro,
                       style: const TextStyle(
                           fontWeight: FontWeight.w800, fontSize: 15),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      isPro
-                          ? 'Unlimited documents, signatures & branding.'
-                          : 'Unlimited invoices, signatures, CSV export.',
+                      isPro ? l.proActiveSubtitle : l.proUpsellSubtitle,
                       style:
                           const TextStyle(color: AppColors.slate, fontSize: 12.5),
                     ),
@@ -219,6 +286,7 @@ class _CompanyProfileSheetState extends ConsumerState<CompanyProfileSheet> {
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.viewInsetsOf(context).bottom;
+    final l = context.l10n;
 
     return Padding(
       padding: EdgeInsets.only(bottom: insets),
@@ -230,30 +298,30 @@ class _CompanyProfileSheetState extends ConsumerState<CompanyProfileSheet> {
           controller: controller,
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
-            const SectionLabel('Company details'),
+            SectionLabel(l.companyDetails),
             const SizedBox(height: 14),
-            _field('Company name', _profile.name,
+            _field(l.companyName, _profile.name,
                 (v) => _profile = _profile.copyWith(name: v)),
-            _field('Address', _profile.address,
+            _field(l.address, _profile.address,
                 (v) => _profile = _profile.copyWith(address: v), lines: 2),
-            _field('Email', _profile.email,
+            _field(l.email, _profile.email,
                 (v) => _profile = _profile.copyWith(email: v),
                 keyboard: TextInputType.emailAddress),
-            _field('Phone', _profile.phone,
+            _field(l.phone, _profile.phone,
                 (v) => _profile = _profile.copyWith(phone: v),
                 keyboard: TextInputType.phone),
-            _field('SIRET / company number', _profile.siret,
+            _field(l.siret, _profile.siret,
                 (v) => _profile = _profile.copyWith(siret: v)),
-            _field('VAT number', _profile.vatNumber,
+            _field(l.vatNumber, _profile.vatNumber,
                 (v) => _profile = _profile.copyWith(vatNumber: v)),
             const SizedBox(height: 10),
-            const SectionLabel('Bank details'),
+            SectionLabel(l.bankDetails),
             const SizedBox(height: 14),
-            _field('Bank name', _profile.bankName,
+            _field(l.bankName, _profile.bankName,
                 (v) => _profile = _profile.copyWith(bankName: v)),
-            _field('IBAN', _profile.iban,
+            _field(l.iban, _profile.iban,
                 (v) => _profile = _profile.copyWith(iban: v)),
-            _field('BIC', _profile.bic,
+            _field(l.bic, _profile.bic,
                 (v) => _profile = _profile.copyWith(bic: v)),
             const SizedBox(height: 20),
             FilledButton(
@@ -261,7 +329,7 @@ class _CompanyProfileSheetState extends ConsumerState<CompanyProfileSheet> {
                 ref.read(companyProvider.notifier).update(_profile);
                 Navigator.pop(context);
               },
-              child: const Text('Save company details'),
+              child: Text(l.saveCompanyDetails),
             ),
           ],
         ),

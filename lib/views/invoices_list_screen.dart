@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n_ext.dart';
 import '../models/invoice_model.dart';
 import '../providers/invoice_provider.dart';
 import '../theme/app_theme.dart';
@@ -18,18 +19,19 @@ class InvoicesListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final invoices = ref.watch(filteredInvoicesProvider);
+    final l = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('All Invoices List')),
+      appBar: AppBar(title: Text(l.allInvoicesTitle)),
       body: Column(
         children: [
           const _SearchField(),
           const _FilterBar(),
           Expanded(
             child: invoices.isEmpty
-                ? const EmptyState(
-                    title: 'No matching documents',
-                    message: 'Try a different search term or filter.',
+                ? EmptyState(
+                    title: l.noMatchingTitle,
+                    message: l.noMatchingMessage,
                   )
                 : AdaptiveLayoutBuilder(
                     mobile: (_) => ListView.separated(
@@ -59,9 +61,9 @@ class _SearchField extends ConsumerWidget {
         onChanged: (value) =>
             ref.read(searchQueryProvider.notifier).state = value,
         textInputAction: TextInputAction.search,
-        decoration: const InputDecoration(
-          hintText: 'Search by number or client',
-          prefixIcon: Icon(Icons.search, size: 20),
+        decoration: InputDecoration(
+          hintText: context.l10n.searchHint,
+          prefixIcon: const Icon(Icons.search, size: 20),
         ),
       ),
     );
@@ -86,7 +88,7 @@ class _FilterBar extends ConsumerWidget {
           return FilterChip(
             selected: selected == filter,
             showCheckmark: false,
-            label: Text(filter.label),
+            label: Text(filter.label(context.l10n)),
             onSelected: (_) =>
                 ref.read(invoiceFilterProvider.notifier).state = filter,
           );
@@ -138,17 +140,18 @@ class _TableHeaderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 12),
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text('INV #', style: _style)),
-          Expanded(flex: 3, child: Text('CLIENT', style: _style)),
-          Expanded(flex: 2, child: Text('AMOUNT', style: _style)),
-          Expanded(flex: 2, child: Text('DATE', style: _style)),
-          Expanded(flex: 2, child: Text('DUE DATE', style: _style)),
-          Expanded(flex: 2, child: Text('STATUS', style: _style)),
-          SizedBox(width: 40),
+          Expanded(flex: 2, child: Text(l.colInvoiceNumber, style: _style)),
+          Expanded(flex: 3, child: Text(l.colClient, style: _style)),
+          Expanded(flex: 2, child: Text(l.colAmount, style: _style)),
+          Expanded(flex: 2, child: Text(l.colDate, style: _style)),
+          Expanded(flex: 2, child: Text(l.colDueDate, style: _style)),
+          Expanded(flex: 2, child: Text(l.colStatus, style: _style)),
+          const SizedBox(width: 40),
         ],
       ),
     );
@@ -180,17 +183,17 @@ class _TableRow extends ConsumerWidget {
             Expanded(
               flex: 3,
               child: Text(
-                client?.displayName ?? 'No client',
+                client?.displayName ?? context.l10n.noClient,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             Expanded(
               flex: 2,
-              child: Text(money(invoice.totalTTC),
+              child: Text(context.money(invoice.totalTTC),
                   style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
-            Expanded(flex: 2, child: Text(dayFormat.format(invoice.issueDate))),
-            Expanded(flex: 2, child: Text(dayFormat.format(invoice.dueDate))),
+            Expanded(flex: 2, child: Text(context.day(invoice.issueDate))),
+            Expanded(flex: 2, child: Text(context.day(invoice.dueDate))),
             Expanded(
               flex: 2,
               child: StatusBadge(status: invoice.effectiveStatus, dense: true),
@@ -198,7 +201,7 @@ class _TableRow extends ConsumerWidget {
             SizedBox(
               width: 40,
               child: IconButton(
-                tooltip: 'Delete',
+                tooltip: context.l10n.delete,
                 icon: const Icon(Icons.delete_outline, size: 18),
                 onPressed: () => _confirmDelete(context, ref),
               ),
@@ -210,20 +213,21 @@ class _TableRow extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
     final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text('Delete ${invoice.number}?'),
-            content: const Text('This removes the document from this device.'),
+            title: Text(l.deleteDocumentTitle(invoice.number)),
+            content: Text(l.deleteDocumentBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Keep'),
+                child: Text(l.keep),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Delete'),
+                child: Text(l.delete),
               ),
             ],
           ),

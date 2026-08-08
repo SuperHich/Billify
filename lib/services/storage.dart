@@ -15,6 +15,7 @@ class SettingsKeys {
 
   static const String company = 'company_profile';
   static const String themeMode = 'theme_mode';
+  static const String locale = 'locale'; // '' = follow system, else 'en' / 'fr'
   static const String usagePrefix = 'usage_'; // usage_2026_08 -> int
   static const String counterPrefix = 'counter_'; // counter_FACT_2026 -> int
 }

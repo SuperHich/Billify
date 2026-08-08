@@ -47,6 +47,20 @@ lib/
 3. **iOS** — add `NSPhotoLibraryUsageDescription` (logo picking) and enable the In-App Purchase capability.
 4. **Android** — `minSdkVersion 24` for `printing`, and add the Billing permission (added automatically by the plugin).
 
+## Localisation (EN / FR)
+
+Strings live in `lib/l10n/app_en.arb` (template) and `app_fr.arb`; `l10n.yaml` generates the `L10n` class into `lib/l10n/app_localizations.dart`. `flutter pub get` and `flutter run` regenerate it automatically — run `flutter gen-l10n` by hand after editing an `.arb` without a rebuild.
+
+**To add a string:** add the key to `app_en.arb`, translate it in `app_fr.arb`, then use `context.l10n.myKey`. The `context.l10n` shorthand, plus `context.money()` / `context.day()` formatters, come from `lib/l10n/l10n_ext.dart`.
+
+**Enums stay language-independent.** `DocumentType`, `InvoiceStatus`, `VatRate`, `InvoiceFilter` and `ProFeature` are persisted (or matched) by `.name`, so they carry no display text. Their labels are extension methods in `l10n_ext.dart` — `status.label(l)`. Adding a value there is a compile error until every language is covered, which is the point.
+
+**Language preference.** `localeProvider` (Hive-backed, `SettingsKeys.locale`) mirrors `themeModeProvider`. `null` means "follow the device", which is what `MaterialApp.locale` expects; the Settings screen offers System / English / Français. A device language with no translation falls back to English.
+
+**Money and dates follow the language, not the country.** The app bills in euros throughout; only separators and symbol placement change (`1 234,56 €` vs `€1,234.56`). `main()` calls `initializeDateFormatting` for every shipped locale because the language can change at runtime.
+
+**PDFs are generated in the active language.** `PdfService.build/share/printDocument` take a required `L10n`, so a document renders in the language that was active when it was created — the service holds no locale state. `paymentTerms` is stored per document: an empty value falls back to the current language's legal wording, a filled one is reproduced verbatim so a reissued invoice never silently changes its terms.
+
 ## App icon
 
 Android uses an **adaptive icon** (`mipmap-anydpi-v26/ic_launcher.xml`): a full-bleed gradient `background` layer (`drawable/ic_launcher_background.xml`), a transparent `foreground` layer, and a `monochrome` layer for Android 13+ themed icons. The foreground artwork stays inside the 72/108dp safe zone so no launcher mask clips it — without those layers the launcher falls back to shrinking the legacy PNG onto a white plate, which is what makes an icon look tiny on the home screen. The per-density `ic_launcher.png` files remain for pre-API-26 devices.
